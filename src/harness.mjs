@@ -32,7 +32,7 @@ function scrub(text) {
   return text
     .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/gu, '')
     .replace(/-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z ]*PRIVATE KEY-----|$)/gu, '[redacted]')
-    .replace(/\b(?:hb[wi]?1_|sk-|gh[pousr]_|github_pat_|xox[baprs]-)[A-Za-z0-9._-]+/giu, '[redacted]')
+    .replace(/\b(?:hb[dwi]?1_|hdi1_|sk-|gh[pousr]_|github_pat_|xox[baprs]-)[A-Za-z0-9._-]+/giu, '[redacted]')
     .replace(/\b(?:Bearer|Basic)\s+[^\s,;"'<>]+/giu, '[redacted]')
     .replace(/\b(?:[\w-]{0,48}(?:api[_-]?key|token|secret|password|passwd)|authorization|cookie)\b["']?\s*[:=]\s*(?:"[^"\n]*(?:"|$)|'[^'\n]*(?:'|$)|[^\s,;]+)/giu, '[redacted]')
     .replace(/\bfile:\/\/[^\s<>"`]+/giu, '[path]')

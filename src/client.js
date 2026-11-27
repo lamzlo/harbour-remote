@@ -13,6 +13,9 @@ window.__ModuleLoader__.load({
     en.invitation = 'Open this private link within one hour. You can then bookmark Harbour in that browser.';
     ru.invitation = 'Откройте личную ссылку в течение часа. Затем сохраните Harbour в закладках этого браузера.';
     zh.invitation = '请在一小时内打开此私密链接，之后可将 Harbour 加入当前浏览器的书签。';
+    Object.assign(en, { createDesktop: 'Create Desktop invitation', desktopInvitation: 'In Harness Desktop, open Harbour → Connect server and paste this private invitation within one hour.', installer: 'Desktop installation link', installerHint: 'Paste this address in Desktop → Plugins → Add plugin.' });
+    Object.assign(ru, { createDesktop: 'Создать приглашение для Desktop', desktopInvitation: 'Вставьте это приглашение в Harbour → Подключить сервер в Harness Desktop. Оно действует один час.', installer: 'Ссылка установки для Desktop', installerHint: 'Вставьте адрес в Harness Desktop → Плагины → Добавить плагин.' });
+    Object.assign(zh, { createDesktop: '创建 Desktop 邀请', desktopInvitation: '请在一小时内将此私密链接粘贴到 Harness Desktop 的 Harbour → 连接服务器。', installer: 'Desktop 安装链接', installerHint: '请将地址粘贴到 Desktop → 插件 → 添加插件。' });
     function Icon({ size = 16 }) {
       return h('svg', { width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, 'aria-hidden': true }, h('path', { d: 'M12 7v14m-5-9h10m-14 4a9 5 0 0 0 18 0M3 16v-3m18 3v-3' }), h('circle', { cx: 12, cy: 4, r: 3 }));
     }
@@ -28,8 +31,10 @@ window.__ModuleLoader__.load({
       const [scope, setScope] = React.useState('read');
       const [link, setLink] = React.useState('');
       const [grantId, setGrantId] = React.useState('');
-      const [isInvite, setIsInvite] = React.useState(false);
+      const [linkKind, setLinkKind] = React.useState('');
       const [notice, setNotice] = React.useState('');
+      const installerInput = React.useRef(null);
+      const inviteInput = React.useRef(null);
       const [pending, setPending] = React.useState(true);
       const request = React.useRef(null);
       async function run(body) {
@@ -49,14 +54,17 @@ window.__ModuleLoader__.load({
           if (result.error === 'session_required') { setNotice('auth'); return; }
           if (!response.ok) throw new Error('setup');
           if (body?.action === 'grant') {
-            setIsInvite(false);
+            setLinkKind('grant');
             setLink(`${location.origin}/harbour/#pair=${result.token}`);
             setGrantId(result.id);
             setState(prev => ({ ...prev, devices: result.devices }));
-          } else if (body?.action === 'invite') {
-            setIsInvite(true);
+          } else if (body?.action === 'invite' || body?.action === 'desktop-invite') {
+            const desktop = body.action === 'desktop-invite';
+            const format = desktop ? /^hdi1_[A-Za-z0-9_-]{43}$/ : /^hbi1_[A-Za-z0-9_-]{43}$/;
+            if (!format.test(result.invite)) throw new Error('invalid invitation');
+            setLinkKind(desktop ? 'desktop' : 'browser');
             setGrantId('');
-            setLink(`${location.origin}/harbour/#invite=${result.invite}`);
+            setLink(`${location.origin}/harbour/#${desktop ? 'desktop' : 'invite'}=${result.invite}`);
           } else {
             setState(result);
             if (body?.action === 'revoke' && body.id === grantId) { setLink(''); setGrantId(''); }
@@ -72,9 +80,23 @@ window.__ModuleLoader__.load({
         void run();
         return () => { const active = request.current; request.current = null; active?.abort(); };
       }, []);
-      async function copy() {
-        try { await navigator.clipboard.writeText(link); setNotice('copied'); }
-        catch { document.getElementById('harbour-pair-link')?.select(); }
+      async function copy(value, input) {
+        try {
+          await navigator.clipboard.writeText(value);
+          setNotice('copied');
+        } catch {
+          input.current?.focus();
+          input.current?.select();
+        }
+      }
+      const invitations = canShare && state?.invitations;
+      const installLink = canShare && typeof state?.installPath === 'string' &&
+        /^\/harbour\/download\/dsh-harbour-remote-[\d.]+\.tgz$/.test(state.installPath) ? location.origin + state.installPath : '';
+      function createLink(action) {
+        if (!workspace || pending) return;
+        const workspaceName = state.workspaces.find(item => item.id === workspace)?.name || workspace;
+        if (scope === 'control' && !window.confirm(`${t('workspace')} — ${workspaceName}\n${t('confirm')}`)) return;
+        void run({ action, workspace, scope, label: name.trim() || t('defaultName') });
       }
       return h('section', { className: 'harbour-native', 'aria-label': t('title') }, h('style', null, styles), h('div', null,
         h('h1', null, t('title')),
@@ -82,23 +104,27 @@ window.__ModuleLoader__.load({
         pending && !state ? h('p', { role: 'status' }, t('loading')) : null,
         state?.ready === false ? h('button', { disabled: pending, onClick: () => void run({ action: 'enable' }) }, t('enable')) : null,
         state?.ready ? h(React.Fragment, null,
+          installLink ? h('section', null,
+            h('label', null, t('installer'), h('input', { ref: installerInput, readOnly: true, value: installLink })),
+            h('div', { className: 'harbour-native-actions' }, h('button', { onClick: () => void copy(installLink, installerInput) }, t('copy')), h('span', null, t('installerHint')))) : null,
           state.workspaces.length ? h('form', { onSubmit: event => {
             event.preventDefault();
-            const workspaceName = state.workspaces.find(item => item.id === workspace)?.name || workspace;
-            if (scope === 'control' && !window.confirm(`${t('workspace')} — ${workspaceName}\n${t('confirm')}`)) return;
-            const action = canShare && state.invitations ? 'invite' : 'grant';
-            void run({ action, workspace, scope, label: name.trim() || t('defaultName') });
+            createLink(invitations ? 'invite' : 'grant');
           } },
           h('label', null, t('workspace'), h('select', { value: workspace, onChange: e => setWorkspace(e.target.value) },
             h('option', { value: '', disabled: true }, '—'),
             state.workspaces.map(item => h('option', { key: item.id, value: item.id }, item.name || item.id)))),
           h('label', null, t('label'), h('input', { value: name, maxLength: 80, placeholder: t('defaultName'), onChange: e => setName(e.target.value) })),
           h('select', { 'aria-label': `${t('read')} / ${t('control')}`, value: scope, onChange: e => setScope(e.target.value) }, h('option', { value: 'read' }, t('read')), h('option', { value: 'control' }, t('control'))),
-          h('button', { type: 'submit', disabled: pending || !workspace }, t('create'))) : h('p', null, t('empty')),
+          h('div', { className: 'harbour-native-actions' },
+            invitations ? h('button', { type: 'button', disabled: pending || !workspace, onClick: () => createLink('desktop-invite') }, t('createDesktop')) : null,
+            h('button', { type: 'submit', disabled: pending || !workspace }, t('create')))) : h('p', null, t('empty')),
           link ? h('div', null,
-            h('label', null, t(isInvite ? 'invitation' : (canShare ? 'share' : 'localOnly')), h('input', { id: 'harbour-pair-link', readOnly: true, value: link })),
-            isInvite ? null : h('p', null, t('reuse')),
-            h('div', { className: 'harbour-native-actions' }, h('button', { onClick: copy }, t('copy')), h('a', { href: link, target: '_blank', rel: 'noopener noreferrer' }, t('open')))) : null,
+            h('label', null, t(linkKind === 'desktop' ? 'desktopInvitation' : linkKind === 'browser' ? 'invitation' : (canShare ? 'share' : 'localOnly')), h('input', { ref: inviteInput, readOnly: true, value: link })),
+            linkKind === 'grant' ? h('p', null, t('reuse')) : null,
+            h('div', { className: 'harbour-native-actions' },
+              h('button', { onClick: () => void copy(link, inviteInput) }, t('copy')),
+              linkKind !== 'desktop' ? h('a', { href: link, target: '_blank', rel: 'noopener noreferrer' }, t('open')) : null)) : null,
           state.devices.length ? h(React.Fragment, null, h('h2', null, t('devices')), h('ul', null, state.devices.map(device => {
             const names = device.workspaces.map(workspaceId => state.workspaces.find(item => item.id === workspaceId)?.name || workspaceId);
             return h('li', { key: device.id },

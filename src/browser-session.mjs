@@ -25,6 +25,11 @@ export function requireBrowserRequest(req, browser) {
   }
 }
 
+export function isDesktopRequest(req, browser) {
+  const { host, origin, 'sec-fetch-site': site, 'x-harbour-desktop': marker } = req.headers;
+  return !!browser && host === browser.host && marker === '1' && origin === undefined && site === undefined;
+}
+
 export function browserToken(req, browser) {
   if (!browser || req.headers.host !== browser.host || req.headers['x-harbour-browser'] !== '1') return null;
   requireBrowserRequest(req, browser);

@@ -1,13 +1,9 @@
 import { isAbsolute } from 'node:path';
-import { createHarnessAdapter } from './harness.mjs';
-import { startHarbour } from './server.mjs';
-import { defaultStateDir, isProvisioned } from './state.mjs';
-import { tlsFromEnv } from './transport.mjs';
-import { mountBrowser } from './web-integration.mjs';
-import { browserContext } from './browser-session.mjs';
 
 export const name = 'harbour-remote';
-export const inject = ['workspaceRegistry', 'sessionController', 'sessions', 'sessionPersistence', 'sessionQuery', 'sessionProjections', 'agents', 'typertGateway'];
+export const inject = process.platform === 'win32'
+  ? ['connection', 'credentials']
+  : ['workspaceRegistry', 'sessionController', 'sessions', 'sessionPersistence', 'sessionQuery', 'sessionProjections', 'agents', 'typertGateway'];
 
 // Cordis accepts synchronous Standard Schema v1. The JSON Schema describes the
 // same two knobs to configuration inspectors without an npm runtime dependency.
@@ -33,7 +29,21 @@ export const Config = { '~standard': {
   },
 } };
 
-export async function apply(ctx, config) {
+export async function apply(ctx, config = {}) {
+  if (process.platform === 'win32') {
+    const { applyDesktopHost } = await import('./desktop-host.mjs');
+    return applyDesktopHost(ctx);
+  }
+  const [harness, serverModule, state, transport, web, session] = await Promise.all([
+    import('./harness.mjs'), import('./server.mjs'), import('./state.mjs'),
+    import('./transport.mjs'), import('./web-integration.mjs'), import('./browser-session.mjs'),
+  ]);
+  const { createHarnessAdapter } = harness;
+  const { startHarbour } = serverModule;
+  const { defaultStateDir, isProvisioned } = state;
+  const { tlsFromEnv } = transport;
+  const { mountBrowser } = web;
+  const { browserContext } = session;
   await ctx.effect(async () => {
     await Promise.resolve();
     const { stateDir = defaultStateDir(), port = 47831 } = config;

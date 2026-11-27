@@ -2,13 +2,13 @@ import { transport, checkOrigin } from './transport.mjs';
 import { createHmac } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { setTimeout as delay } from 'node:timers/promises';
-import { Devices, RESOURCE_ID } from './devices.mjs';
+import { Devices, DESKTOP_TOKEN, RESOURCE_ID } from './devices.mjs';
 import { defaultStateDir } from './state.mjs';
 import { Store } from './store.mjs';
 import { Settlements } from './settlements.mjs';
 import { Problem, busy, invalid, notFound } from './errors.mjs';
 import { streamPages } from './stream.mjs';
-import { browserToken, requireBrowserRequest, sessionCookie } from './browser-session.mjs';
+import { browserToken, isDesktopRequest, requireBrowserRequest, sessionCookie } from './browser-session.mjs';
 
 const KEY = /^[A-Za-z0-9_-]{16,128}$/;
 const HEADERS = {
@@ -43,7 +43,8 @@ function authenticate(devices, req, browser) {
   const auth = req.headers.authorization;
   const session = auth === undefined ? browserToken(req, browser) : null;
   const token = session ?? (auth?.startsWith('Bearer ') ? auth.slice(7) : null);
-  const device = devices.authenticate(token, { browser: session !== null });
+  const desktop = typeof token === 'string' && DESKTOP_TOKEN.test(token);
+  const device = (!desktop || isDesktopRequest(req, browser)) && devices.authenticate(token, { browser: session !== null, desktop });
   if (!device) throw new Problem(401, 'unauthorized', 'Device access expired or unavailable.');
   return { device, token };
 }
@@ -225,27 +226,42 @@ export async function startHarbour({ adapter, stateDir = defaultStateDir(), port
     }
     if (!path.startsWith('/v1/')) throw notFound();
     const webAccess = mount === '/harbour' ? browser : null;
-    if (path === '/v1/invite' || path === '/v1/logout') {
+    if (path === '/v1/invite' || path === '/v1/logout' || path === '/v1/desktop-invite' || path === '/v1/desktop-logout') {
       if (!webAccess) throw notFound();
       if (req.method !== 'POST') rejectMethod(res, 'POST');
       keys(query, []);
-      requireBrowserRequest(req, webAccess);
+      const desktop = path.startsWith('/v1/desktop-');
+      if (desktop) {
+        if (!isDesktopRequest(req, webAccess)) throw new Problem(403, 'desktop_origin', 'Use the configured Harbour Desktop connection.');
+      } else requireBrowserRequest(req, webAccess);
       const input = await bodyJson(req);
       if (closing || res.destroyed) throw busy();
-      if (path === '/v1/logout') {
+      if (path.endsWith('logout')) {
         if (Object.keys(input).length !== 0) throw invalid();
-        const token = browserToken(req, webAccess);
-        const device = devices.authenticate(token, { browser: true });
-        if (device) devices.revoke(device.id);
-        res.setHeader('Set-Cookie', sessionCookie(webAccess, '', 0));
-        json(res, 200, { ok: true });
+        if (desktop) {
+          const auth = req.headers.authorization;
+          const token = auth?.startsWith('Bearer ') ? auth.slice(7) : '';
+          if (!DESKTOP_TOKEN.test(token)) throw new Problem(401, 'unauthorized', 'Device access unavailable.');
+          const device = devices.authenticate(token, { desktop: true });
+          if (device) devices.revoke(device.id);
+          json(res, 200, { revoked: true });
+        } else {
+          const token = browserToken(req, webAccess);
+          const device = devices.authenticate(token, { browser: true });
+          if (device) devices.revoke(device.id);
+          res.setHeader('Set-Cookie', sessionCookie(webAccess, '', 0));
+          json(res, 200, { ok: true });
+        }
         return;
       }
       const { invite, proof } = input;
-      const grant = devices.redeemInvite(invite, proof);
+      const grant = devices.redeemInvite(invite, proof, { desktop });
       if (!grant) throw new Problem(410, 'invite_unavailable', 'This invitation has expired or has already been used.');
-      res.setHeader('Set-Cookie', sessionCookie(webAccess, grant.token, grant.device.expiresAt));
-      json(res, 200, { ok: true });
+      if (desktop) json(res, 200, grant);
+      else {
+        res.setHeader('Set-Cookie', sessionCookie(webAccess, grant.token, grant.device.expiresAt));
+        json(res, 200, { ok: true });
+      }
       return;
     }
     const { device } = authenticate(devices, req, webAccess);

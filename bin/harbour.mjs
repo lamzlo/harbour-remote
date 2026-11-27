@@ -13,7 +13,7 @@ const help = `Harbour Remote · управление сессиями DeepSeek H
   harbour catalog [--port N]                       Показать ID рабочих пространств Host
   harbour grant --label ИМЯ --workspace ID         Выдать ключ для чтения на 30 дней
       [--workspace ID ... | --all] [--control] [--days 1..365]
-  harbour invite --workspace ID [--url HTTPS_ADDRESS] [--label ИМЯ] [--control]
+  harbour invite --workspace ID [--url HTTPS_ADDRESS] [--label ИМЯ] [--control] [--desktop]
                                                    Создать одноразовую ссылку на час
   harbour devices                                  Список действующих устройств
   harbour revoke DEVICE_ID                         Отозвать ключ
@@ -107,7 +107,7 @@ async function main([command = 'help', ...args]) {
   const spec = { state: text };
   switch (command) {
     case 'grant': Object.assign(spec, { label: text, workspace: { type: 'string', multiple: true }, control: flag, days: text, all: flag }); break;
-    case 'invite': Object.assign(spec, { url: text, label: text, workspace: text, control: flag, port: text }); break;
+    case 'invite': Object.assign(spec, { url: text, label: text, workspace: text, control: flag, port: text, desktop: flag }); break;
     case 'catalog': spec.port = text; break;
     case 'publish': Object.assign(spec, { workspace: text, hours: text }); break;
     case 'unpublish': spec.workspace = text; break;
@@ -131,9 +131,12 @@ async function main([command = 'help', ...args]) {
       const workspaces = await catalog(registry, port(v.port));
       const matches = workspaces.filter(item => item.id === v.workspace || item.name === v.workspace);
       if (matches.length !== 1) throw new Error('Укажите ID или точное название одной рабочей области из harbour catalog.');
-      const { invite } = registry.issueInvite({ label: v.label ?? 'Моё устройство', scope: v.control ? 'control' : 'read', workspace: matches[0].id });
+      const { invite } = registry.issueInvite({
+        label: v.label ?? 'Моё устройство', scope: v.control ? 'control' : 'read',
+        workspace: matches[0].id, desktop: v.desktop === true,
+      });
       const link = new URL('/harbour/', origin);
-      link.hash = `invite=${invite}`;
+      link.hash = `${v.desktop ? 'desktop' : 'invite'}=${invite}`;
       console.log(link.href);
     } else if (command === 'publish' || command === 'unpublish') {
       const { Artifacts } = await import('../src/artifacts.mjs');

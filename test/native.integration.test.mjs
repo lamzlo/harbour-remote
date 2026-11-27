@@ -12,7 +12,7 @@ const fixture = fileURLToPath(new URL('./fixtures/native-host.mjs', import.meta.
 const targetVersion = '0.2.2-rc.5';
 
 // DSH is supplied by the installation under test. No npm downloads or profile setup.
-test('actual Cordis/DSH Host over Harbour HTTP: create, prompt, live SSE, cancel, cold recovery', { timeout: 45_000 }, async t => {
+test('actual Cordis/DSH over Harbour HTTP: Desktop pairing and receipts, live SSE, cancel, cold recovery', { timeout: 45_000 }, async t => {
   if (!process.env.DSH_INSTALL_DIR) return t.skip(`Set DSH_INSTALL_DIR to the installed @deepseek-ai/dsh ${targetVersion} package.`);
   const cli = await realpath(process.env.DSH_INSTALL_DIR);
   const manifest = JSON.parse(await readFile(join(cli, 'package.json'), 'utf8'));

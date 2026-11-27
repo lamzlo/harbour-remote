@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Harbour remote",
-    "description": "Open Harbour in the Harness sidebar, enable it, and create a link for a workspace. Devices get view-only access by default. Control access includes new sessions, text messages and stop requests. Links expire in seven days and can be revoked in the panel. Approvals stay in Harness."
+    "description": "Open Harbour in the Harness Desktop sidebar on Windows, then choose Connect server. Paste the invitation issued by your Linux Harbour server. Use Connection settings to check the address and permissions, replace the invitation, or disconnect. Invitations expire in one hour and connections last seven days. Approvals stay on the server in Harness."
   }
 }

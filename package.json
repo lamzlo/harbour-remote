@@ -1,12 +1,12 @@
 {
   "name": "dsh-harbour-remote",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "license": "MIT",
-  "description": "Pair devices from the Harness sidebar to open selected native sessions in a browser",
+  "description": "Connect Harness Desktop and browsers to a scoped workspace on a Harbour server",
   "type": "module",
   "exports": {
     ".": "./src/plugin.mjs",
-    "./client": "./src/client.js",
+    "./client": "./src/client.bundle.js",
     "./package.json": "./package.json",
     "./cordis.patch.yml": "./cordis.patch.yml",
     "./locale/*.json": "./locale/*.json",
@@ -15,12 +15,15 @@
   "bin": { "harbour": "./bin/harbour.mjs" },
   "engines": { "node": ">=24.9.0", "dsh": "0.2.2-rc.5" },
   "dsh": {
-    "bundle": { "patch": "./cordis.patch.yml", "platforms": ["linux"] },
+    "bundle": { "patch": "./cordis.patch.yml", "platforms": ["linux", "win32"] },
     "client": { "platform": "web", "immediately": true, "inject": ["@deepseek-ai/dsh-client-ui-sidebar", "@deepseek-ai/dsh-client-ui-layout", "@deepseek-ai/dsh-client-locale"] }
   },
-  "files": ["src", "web", "bin", "docs", "locale/*.json", "icon.svg", "cordis.patch.yml", "bench/*.mjs", "bench/results.json", "bench/results/stream.json", "test/*.test.mjs", "test/fixtures/*.mjs", "scripts"],
+  "files": ["src", "web", "bin", "docs", "locale/*.json", "icon.svg", "cordis.patch.yml", "CHANGELOG.md", "bench/*.mjs", "bench/results.json", "bench/results/stream.json", "test/*.test.mjs", "test/fixtures/*.mjs", "scripts"],
   "scripts": {
+    "build:client": "node scripts/build-client.mjs",
+    "check:client": "node scripts/build-client.mjs --check",
     "test": "node --test test/*.test.mjs",
+    "test:desktop": "node --test test/desktop-client.test.mjs test/desktop-host.test.mjs test/desktop-entry.test.mjs",
     "bench": "node bench/run.mjs"
   }
 }

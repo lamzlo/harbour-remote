@@ -1,6 +1,11 @@
 node_modules/
 .cache/
+/release/
 *.tgz
+.env
+.env.*
+*.pem
+*.key
 *.sqlite
 *.sqlite-wal
 *.sqlite-shm

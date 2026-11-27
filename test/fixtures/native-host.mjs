@@ -7,6 +7,7 @@ import { basename, join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
 import { Devices } from '../../src/devices.mjs';
+import { applyDesktopHost } from '../../src/desktop-host.mjs';
 import * as harbour from '../../src/plugin.mjs';
 
 const root = await realpath(process.env.HARBOUR_FIXTURE_ROOT);
@@ -104,6 +105,59 @@ async function mountHost() {
     allowedOrigins.add(base);
     allowedOrigins.add(web);
     return { ctx, base, web, edge: edge.origin };
+  } catch (error) {
+    await ctx.fiber.dispose();
+    throw error;
+  }
+}
+
+function ownerCookie(ctx, origin) {
+  const url = new URL(ctx.connection.authenticatedUrl(origin + '/'));
+  let cookie;
+  assert.equal(ctx.connection.authorizeIndex({ method: 'GET', url: url.pathname + url.search, headers: { host: url.host } }, {
+    writeHead(_status, headers) { cookie = String(headers['Set-Cookie'] ?? headers['set-cookie']).split(';')[0]; },
+    end() {},
+  }), false);
+  assert.ok(cookie?.includes('='));
+  return cookie;
+}
+
+async function mountDesktop(web, edge) {
+  const ctx = new Context();
+  try {
+    const desktopHome = join(root, 'desktop');
+    await mkdir(desktopHome);
+    const mods = [
+      ['dsh-credentials-local', { dshHome: desktopHome, watch: false }],
+      ['dsh-host-webserver', { host: '127.0.0.1', port: 0 }],
+      ['dsh-client-connection', {}],
+    ];
+    for (const [name, config] of mods) {
+      const module = await installed(name);
+      await ctx.plugin(module.default ?? module, config);
+    }
+    await ctx.plugin({ name: 'fixture-desktop', inject: ['connection', 'credentials'], apply(pluginCtx) {
+      applyDesktopHost(pluginCtx, { fetcher(url, init) {
+        const target = new URL(url);
+        assert.equal(target.origin, edge);
+        assert.ok(target.pathname.startsWith('/harbour/v1/'));
+        assert.equal(init.headers.get('X-Harbour-Desktop'), '1');
+        assert.equal(init.headers.get('Cookie'), null);
+        assert.equal(init.redirect, 'error');
+        return fetch(web + target.pathname + target.search, init);
+      } });
+    } });
+    const origin = ctx.webServer.getOrigin();
+    allowedOrigins.add(origin);
+    const cookie = ownerCookie(ctx, origin);
+    function call(body, { signal, authenticated = true } = {}) {
+      return fetch(origin + '/api/harbour-desktop', {
+        method: 'POST', body: JSON.stringify(body),
+        headers: { 'Content-Type': 'application/json', 'X-Harbour-Desktop': '1', ...(authenticated && { Cookie: cookie }) },
+        signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(12_000)]) : AbortSignal.timeout(6_000),
+      });
+    }
+    return { ctx, call };
   } catch (error) {
     await ctx.fiber.dispose();
     throw error;
@@ -246,6 +300,54 @@ try {
   const agent = ctx.agents.get(id);
   assert.ok(agent?.session);
   const path = `${sessionsPath}/${id}`;
+  const desktop = await mountDesktop(web, edge);
+  try {
+    const registry = new Devices(stateDir);
+    let invitation;
+    try { invitation = registry.issueInvite({ label: 'Fixture Desktop', scope: 'control', workspace: workspace.id, desktop: true }); }
+    finally { registry.close(); }
+    const { call } = desktop;
+    const status = { action: 'status' };
+    assert.equal((await call(status, { authenticated: false })).status, 401);
+    assert.deepEqual(await (await call(status)).json(), { paired: false });
+    const result = await call({ action: 'pair', link: `${edge}/harbour/#desktop=${invitation.invite}` });
+    assert.equal(result.status, 200);
+    const paired = await result.json();
+    assert.equal(paired.paired, true);
+    assert.equal(paired.device.scope, 'control');
+    assert.deepEqual(paired.device.workspaces, [workspace.id]);
+    assert.equal(Object.hasOwn(paired, 'token'), false);
+    const saved = await desktop.ctx.credentials.readRecord('harbour-remote/desktop-device');
+    assert.match(saved.payload.token, /^hbd1_/);
+    assert.equal((await json(base, saved.payload.token, '/v1/me')).status, 401);
+    assert.equal((await json(web, saved.payload.token, '/harbour/v1/me')).status, 401);
+    const read = async path => {
+      const response = await call({ action: 'request', method: 'GET', path });
+      assert.equal(response.status, 200);
+      return response.json();
+    };
+    assert.deepEqual((await read('/v1/workspaces')).items.map(w => w.id), [workspace.id]);
+    assert.equal((await read(sessionsPath)).items[0].id, id);
+    assert.deepEqual((await read(path + '/history')).items, []);
+    const cancel = new AbortController();
+    const stream = await call({ action: 'request', method: 'GET', path: path + '/events?after=0' }, { signal: cancel.signal });
+    assert.equal(stream.status, 200);
+    const pages = ssePages(stream.body);
+    try {
+      assert.deepEqual((await pages.next()).value.items, []);
+      const command = { action: 'request', method: 'POST', path: sessionsPath, key: 'desktop_fixture_0001', body: {} };
+      const receipt = await (await call(command)).json();
+      assert.equal(receipt.state, 'done');
+      assert.deepEqual(await read('/v1/operations/' + command.key), receipt);
+    } finally {
+      cancel.abort();
+      await pages.return().catch(error => { if (error.name !== 'AbortError') throw error; });
+    }
+    assert.deepEqual(await (await call({ action: 'disconnect' })).json(), { paired: false, revoked: true });
+    assert.equal(await desktop.ctx.credentials.readRecord('harbour-remote/desktop-device'), undefined);
+  } finally {
+    await desktop.ctx.fiber.dispose();
+  }
   assert.deepEqual((await get(base, token, path + '/history')).items, []);
   const streaming = new AbortController();
   const response = await fetch(base + path + '/events', { headers: { authorization: `Bearer ${token}` },

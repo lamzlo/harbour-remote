@@ -6,9 +6,11 @@ const hash = (token) => createHash('sha256').update(token).digest('hex');
 export const RESOURCE_ID = /^[A-Za-z0-9_][A-Za-z0-9._:@-]{0,191}$/;
 export const DEVICE_TOKEN = /^hb1_[A-Za-z0-9_-]{43}$/;
 export const BROWSER_TOKEN = /^hbw1_[A-Za-z0-9_-]{43}$/;
+export const DESKTOP_TOKEN = /^hbd1_[A-Za-z0-9_-]{43}$/;
 export const INVITE_TOKEN = /^hbi1_[A-Za-z0-9_-]{43}$/;
+export const DESKTOP_INVITE = /^hdi1_[A-Za-z0-9_-]{43}$/;
 const INVITE_TTL = 60 * 60 * 1000;
-const BROWSER_GRANT_DAYS = 7;
+const PAIRED_DEVICE_DAYS = 7;
 const invitationTable = `CREATE TABLE IF NOT EXISTS invites (
   fingerprint TEXT PRIMARY KEY, label TEXT NOT NULL,
   scope TEXT NOT NULL, workspaces TEXT NOT NULL, expires INTEGER NOT NULL,
@@ -78,10 +80,10 @@ export class Devices {
     }, now + days * DAY, now));
     return { id: result.id, token, expiresAt: result.expiresAt };
   }
-  issueInvite({ label, scope = 'read', workspace }) {
+  issueInvite({ label, scope = 'read', workspace, desktop = false }) {
     if (typeof workspace !== 'string' || !RESOURCE_ID.test(workspace)) throw new Error('Select one workspace.');
     validateAccess({ label, scope, workspaces: [workspace] });
-    const invite = 'hbi1_' + randomBytes(32).toString('base64url');
+    const invite = (desktop ? 'hdi1_' : 'hbi1_') + randomBytes(32).toString('base64url');
     const now = Date.now();
     const expiresAt = now + INVITE_TTL;
     this.transaction(() => {
@@ -93,25 +95,28 @@ export class Devices {
     });
     return { invite, expiresAt };
   }
-  redeemInvite(invite, proof) {
-    if (typeof invite !== 'string' || !INVITE_TOKEN.test(invite) || typeof proof !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(proof)) return null;
-    const token = 'hbw1_' + createHash('sha256').update(`harbour/browser/1:${invite}:${proof}`).digest('base64url');
+  redeemInvite(invite, proof, { desktop = false } = {}) {
+    const format = desktop ? DESKTOP_INVITE : INVITE_TOKEN;
+    if (typeof invite !== 'string' || !format.test(invite) || typeof proof !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(proof)) return null;
+    const channel = desktop ? 'desktop' : 'browser';
+    const prefix = desktop ? 'hbd1_' : 'hbw1_';
+    const token = prefix + createHash('sha256').update(`harbour/${channel}/1:${invite}:${proof}`).digest('base64url');
     if (!this.db.prepare("SELECT 1 FROM sqlite_schema WHERE type = 'table' AND name = 'invites'").get()) return null;
     const fingerprint = hash(invite);
     return this.transaction(() => {
       const now = Date.now();
       const row = this.db.prepare('SELECT * FROM invites WHERE fingerprint = ? AND expires > ?').get(fingerprint, now);
       if (!row) return null;
-      const existing = this.authenticate(token, { browser: true });
+      const existing = this.authenticate(token, { browser: !desktop, desktop });
       if (row.redeemed_device) return existing?.id === row.redeemed_device ? { device: existing, token } : null;
       if (existing) return null;
-      const device = this.addDevice(token, row, now + BROWSER_GRANT_DAYS * DAY, now);
+      const device = this.addDevice(token, row, now + PAIRED_DEVICE_DAYS * DAY, now);
       this.db.prepare('UPDATE invites SET redeemed_device = ? WHERE fingerprint = ?').run(device.id, fingerprint);
       return { device, token };
     });
   }
-  authenticate(token, { browser = false } = {}) {
-    const pattern = browser ? BROWSER_TOKEN : DEVICE_TOKEN;
+  authenticate(token, { browser = false, desktop = false } = {}) {
+    const pattern = desktop ? DESKTOP_TOKEN : browser ? BROWSER_TOKEN : DEVICE_TOKEN;
     if (typeof token !== 'string' || !pattern.test(token)) return null;
     return metadata(this.byFingerprint.get(hash(token), Date.now()));
   }
