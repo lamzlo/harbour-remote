@@ -1,0 +1,2220 @@
+{
+  "formatVersion": 1,
+  "startedAt": "2026-11-27T13:20:18.212Z",
+  "finishedAt": "2026-11-27T13:21:55.231Z",
+  "environment": {
+    "platform": "linux",
+    "arch": "arm64",
+    "kernel": "6.17.0-1020-oracle",
+    "osRelease": "PRETTY_NAME=\"Ubuntu 24.04.5 LTS\"\nNAME=\"Ubuntu\"\nVERSION_ID=\"24.04\"\nVERSION=\"24.04.5 LTS (Noble Numbat)\"\nVERSION_CODENAME=noble\nID=ubuntu\nID_LIKE=debian\nHOME_URL=\"https://www.ubuntu.com/\"\nSUPPORT_URL=\"https://help.ubuntu.com/\"\nBUG_REPORT_URL=\"https://bugs.launchpad.net/ubuntu/\"\nPRIVACY_POLICY_URL=\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"\nUBUNTU_CODENAME=noble\nLOGO=ubuntu-logo",
+    "cpu": "Neoverse-N1",
+    "availableCPUs": 2,
+    "memTotalBytes": 12506755072,
+    "cgroupV2CpuMax": null,
+    "cgroupV2MemoryMax": null,
+    "node": "24.22.3",
+    "sqlite": "3.54.1",
+    "v8": "13.6.233.17-node.63",
+    "undici": "7.30.2",
+    "tar": "tar (GNU tar) 1.35",
+    "scratchFsMagic": "0xef53",
+    "scratchFsBlockBytes": 4096
+  },
+  "provenance": {
+    "repository": "https://github.com/liguobao/ds-harness-remote",
+    "upstreamCommit": "ab951454f518e330dc437a4628f2da5d6c99b6ae",
+    "pins": [
+      {
+        "name": "remote-session-tools.ts",
+        "url": "https://raw.githubusercontent.com/liguobao/ds-harness-remote/ab951454f518e330dc437a4628f2da5d6c99b6ae/packages/plugin/src/remote-session-tools.ts",
+        "sha256": "eb6ec2926018fb70b0ad701ba4af9010f58dde8f9715515fd693964ca6e2056a"
+      },
+      {
+        "name": "ids.ts",
+        "url": "https://raw.githubusercontent.com/liguobao/ds-harness-remote/ab951454f518e330dc437a4628f2da5d6c99b6ae/packages/plugin/src/ids.ts",
+        "sha256": "dab5956a569102ac94eb5bdfd846796eaab4ff5374688a6e85deb834f8d9fe89"
+      },
+      {
+        "name": "LICENSE",
+        "url": "https://raw.githubusercontent.com/liguobao/ds-harness-remote/ab951454f518e330dc437a4628f2da5d6c99b6ae/packages/plugin/LICENSE",
+        "sha256": "6e41a78bbbe0c3ed54d085b661eb5af5a7836f4d40460d54f1469f43b386285d"
+      },
+      {
+        "name": "zod-4.6.7.tgz",
+        "url": "https://registry.npmjs.org/zod/-/zod-4.6.7.tgz",
+        "sha256": "84efd155bed93270286e793fc951be270b536cbd5b0eeb111f0fa3967201d698",
+        "integrity": "sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg=="
+      }
+    ],
+    "localFiles": {
+      "bench/gateway-fixture.mjs": "95ae206cc81910c82f406a098757bbf32330713cd02983319f2cb737372dcbde",
+      "bench/http-faults.mjs": "24e7989c45bc7e3edff139b3b26f6f7b0c66a3842cebacbd8caf994f30a06804",
+      "bench/http-host.mjs": "c141abea996212d2fb9929036388385e7faaecdb0b8988331acd7e781d40dd30",
+      "bench/http-trial.mjs": "8e8eb91434d2a4913ade18765ef40026d27baef516bae8b51639db17354a7124",
+      "bench/run.mjs": "faa9599fe0f18ecf79fce8b87c74c904c4994292dfd36478b0a8ca5b7b7d96c0",
+      "bench/scenario.mjs": "28cbe19ab6e379c3e80255e1ade60b8b9c53f54bb0074665a53228e3abbd1f94",
+      "bench/stream.mjs": "7da31f2a8261bd187bdacfce9ed74a6abd6f4341e16606dbccaa8b1b52b636c2",
+      "bench/upstream.mjs": "89b5d434dc7100411d9fa39c3731b269b8ddfe4c4deca761ffd37c95ef8dd942",
+      "bench/worker.mjs": "13704a526966f498eba4c24572fa5cfa83bf921d08c01662a23a1dde14814d40",
+      "src/artifacts.mjs": "1ee29490a24220b187f563b3309a11513b5a47cae22c82c6c7ddd940eb49d667",
+      "src/demo.mjs": "5abf36ade5f5006ddf5239082a8629898137c6e35001f11cf6c0149115ffbcd6",
+      "src/devices.mjs": "57a405790538467a92eb47774b21134b2ffc1529d386593d28a0b5c47bc1c507",
+      "src/errors.mjs": "e360ade635cf667d6fb1b3dcda5d99f966cb271f8c491ed1bed3ee853ec51189",
+      "src/harness.mjs": "cb8d876e0787524134d0a6eda19b8bebba63fc36e91e99749bed8271294da93f",
+      "src/plugin.mjs": "5a11d0b419d19b7eb6096d399ccac9a94eb33536c47c0ee3581c8098ff265c96",
+      "src/server.mjs": "998236b2efaeb3fd9ecce0475942d3df33a50b8ab87199edfd29be7a47079a77",
+      "src/settlements.mjs": "b59548331fafe3b2f317c7c70c5063570fc29811bfe5615326601d5df2ffc64d",
+      "src/state.mjs": "c2f625ebf05a404c81cee1215f8b9e7d27644fa37d94c63bd3ae08c6d55add15",
+      "src/store.mjs": "44992ae2aace1d8e710960a14e4da26b5ebcbe919b417dd75128d016dcbf083c",
+      "src/stream.mjs": "11309e558f3c919e04766f168b94ff9163009005cd86cec3f84c19e03b1a3e70",
+      "src/transport.mjs": "78274f83ecb849406d06d31979fd80c63e5fd17acf83af9cf2f1cc7edbd8496a",
+      "web/app.css": "fe194727017fcbd878878c839d7923eea0acc1c8e3cf899cde679282aa98e7c3",
+      "web/app.mjs": "1949a481b79afc4afedb9ce73ee243ca1d8144eb027dd0bc92774235409eb145",
+      "web/index.html": "bd6f56db7b27bdc70985bbe3d2ae2c1a4b60cab929a20b13e0e7e4ff76ff704c"
+    },
+    "localFingerprint": "32a31dbf1a21ea0ea7462cc72d1fc7d5ded492b5514c748e41bff3cabd4e55b1",
+    "changedSinceSnapshot": []
+  },
+  "design": {
+    "trials": 5,
+    "keys": 256,
+    "pressureKeys": 1024,
+    "warm": 8192,
+    "throughput": 131072,
+    "latencies": 8192,
+    "httpWarm": 256,
+    "httpThroughput": 1024,
+    "httpLatencies": 512,
+    "order": [
+      [
+        "upstream",
+        "upstreamMap",
+        "harbour",
+        "harbourNoCache",
+        "harbour1024",
+        "harbourNoCache1024"
+      ],
+      [
+        "upstreamMap",
+        "harbour",
+        "harbourNoCache",
+        "harbour1024",
+        "harbourNoCache1024",
+        "upstream"
+      ],
+      [
+        "harbour",
+        "harbourNoCache",
+        "harbour1024",
+        "harbourNoCache1024",
+        "upstream",
+        "upstreamMap"
+      ],
+      [
+        "harbourNoCache",
+        "harbour1024",
+        "harbourNoCache1024",
+        "upstream",
+        "upstreamMap",
+        "harbour"
+      ],
+      [
+        "harbour1024",
+        "harbourNoCache1024",
+        "upstream",
+        "upstreamMap",
+        "harbour",
+        "harbourNoCache"
+      ]
+    ],
+    "localConditions": {
+      "upstream": [
+        "upstream",
+        256
+      ],
+      "upstreamMap": [
+        "upstreamMap",
+        256
+      ],
+      "harbour": [
+        "harbour",
+        256
+      ],
+      "harbourNoCache": [
+        "harbourNoCache",
+        256
+      ],
+      "harbour1024": [
+        "harbour",
+        1024
+      ],
+      "harbourNoCache1024": [
+        "harbourNoCache",
+        1024
+      ]
+    },
+    "harbourCacheSlots": 512,
+    "concurrency": 1,
+    "throughputTimer": "performance.now per batch",
+    "latencyTimer": "performance.now around separately sampled individual awaited calls, nearest rank",
+    "rss": "process.memoryUsage.rss; whole worker; HTTP reports the separate server",
+    "scope": "single device, matched receipt API hits; carrier-boundary fixture or Store; separate authenticated loopback demo"
+  },
+  "reliability": {
+    "upstream": {
+      "lost": {
+        "first": "unknown",
+        "lookup": "unknown",
+        "sameKeyRetry": "unknown",
+        "changedPayloadError": "OPERATION_ID_CONFLICT",
+        "effects": 1
+      },
+      "concurrent": {
+        "lookupDuringDispatch": "pending",
+        "duplicateBeforeRelease": "waiting",
+        "first": "accepted",
+        "duplicateReturned": "accepted",
+        "finalLookup": "accepted",
+        "effects": 1
+      },
+      "capacity": {
+        "successfulFirst512": 512,
+        "operation513": "OPERATION_RECEIPT_LIMIT",
+        "lookup513": "not_found",
+        "retryOfFirstKey": "accepted",
+        "effects": 512
+      },
+      "crash_gap": {
+        "firstProcessExit": "SIGKILL",
+        "lookupAfterRestart": "not_found",
+        "effectsBeforeForcedRetry": 1,
+        "forcedSameKeyRetry": "accepted",
+        "effectsAfterForcedRetry": 2
+      },
+      "crash_done": {
+        "firstProcessExit": "SIGKILL",
+        "lookupAfterRestart": "not_found",
+        "effectsBeforeForcedRetry": 1,
+        "forcedSameKeyRetry": "accepted",
+        "effectsAfterForcedRetry": 2
+      }
+    },
+    "harbour": {
+      "lost": {
+        "first": "unknown",
+        "lookup": "unknown",
+        "sameKeyRetry": "unknown",
+        "changedPayloadError": "key_conflict",
+        "effects": 1
+      },
+      "concurrent": {
+        "lookupDuringDispatch": "pending",
+        "duplicateBeforeRelease": "pending",
+        "first": "done",
+        "duplicateReturned": "pending",
+        "finalLookup": "done",
+        "effects": 1
+      },
+      "capacity": {
+        "successfulFirst512": 512,
+        "operation513": "done",
+        "lookup513": "done",
+        "retryOfFirstKey": "done",
+        "effects": 513
+      },
+      "crash_gap": {
+        "firstProcessExit": "SIGKILL",
+        "lookupAfterRestart": "unknown",
+        "effectsBeforeForcedRetry": 1,
+        "forcedSameKeyRetry": "unknown",
+        "effectsAfterForcedRetry": 1
+      },
+      "crash_done": {
+        "firstProcessExit": "SIGKILL",
+        "lookupAfterRestart": "done",
+        "effectsBeforeForcedRetry": 1,
+        "forcedSameKeyRetry": "done",
+        "effectsAfterForcedRetry": 1
+      }
+    }
+  },
+  "trials": {
+    "upstream": [
+      {
+        "measurement": {
+          "hits": 131072,
+          "elapsedMs": 89.54967400000001,
+          "perSecond": 1463679.2535950493,
+          "meanUs": 0.6832097930908204,
+          "latencyUs": {
+            "p50": 0.7600000000138607,
+            "p95": 0.9200000000078035,
+            "p99": 1.320000000021082
+          },
+          "cpuUs": {
+            "user": 114501,
+            "system": 4256
+          },
+          "cpuUsPerHit": 0.9060440063476562
+        },
+        "initialDispatches": 256,
+        "dispatchesFromGet": 0,
+        "emptyMemory": {
+          "rssBytes": 69607424,
+          "heapUsedBytes": 11493920,
+          "maxRSSKiB": 68104
+        },
+        "measuredMemory": {
+          "rssBytes": 86196224,
+          "heapUsedBytes": 14318856,
+          "maxRSSKiB": 85436
+        },
+        "filesWhileOpen": {},
+        "filesAfterClose": {}
+      },
+      {
+        "measurement": {
+          "hits": 131072,
+          "elapsedMs": 94.701146,
+          "perSecond": 1384059.2805497835,
+          "meanUs": 0.7225124053955078,
+          "latencyUs": {
+            "p50": 0.7209999999986394,
+            "p95": 0.9999999999763531,
+            "p99": 1.3600000000337786
+          },
+          "cpuUs": {
+            "user": 115052,
+            "system": 1207
+          },
+          "cpuUsPerHit": 0.8869857788085938
+        },
+        "initialDispatches": 256,
+        "dispatchesFromGet": 0,
+        "emptyMemory": {
+          "rssBytes": 69210112,
+          "heapUsedBytes": 11431312,
+          "maxRSSKiB": 67588
+        },
+        "measuredMemory": {
+          "rssBytes": 86204416,
+          "heapUsedBytes": 15942112,
+          "maxRSSKiB": 85488
+        },
+        "filesWhileOpen": {},
+        "filesAfterClose": {}
+      },
+      {
+        "measurement": {
+          "hits": 131072,
+          "elapsedMs": 92.62517299999999,
+          "perSecond": 1415079.6781777672,
+          "meanUs": 0.7066739883422851,
+          "latencyUs": {
+            "p50": 0.7200000000011642,
+            "p95": 0.9600000000205,
+            "p99": 1.320000000021082
+          },
+          "cpuUs": {
+            "user": 111857,
+            "system": 2479
+          },
+          "cpuUsPerHit": 0.872314453125
+        },
+        "initialDispatches": 256,
+        "dispatchesFromGet": 0,
+        "emptyMemory": {
+          "rssBytes": 69292032,
+          "heapUsedBytes": 11512832,
+          "maxRSSKiB": 67668
+        },
+        "measuredMemory": {
+          "rssBytes": 87248896,
+          "heapUsedBytes": 16902824,
+          "maxRSSKiB": 85892
+        },
+        "filesWhileOpen": {},
+        "filesAfterClose": {}
+      },
+      {
+        "measurement": {
+          "hits": 131072,
+          "elapsedMs": 105.736695,
+          "perSecond": 1239607.4986077445,
+          "meanUs": 0.8067069625854492,
+          "latencyUs": {
+            "p50": 0.7200000000011642,
+            "p95": 0.9600000000205,
+            "p99": 1.2800000000083855
+          },
+          "cpuUs": {
+            "user": 111813,
+            "system": 3273
+          },
+          "cpuUsPerHit": 0.8780364990234375
+        },
+        "initialDispatches": 256,
+        "dispatchesFromGet": 0,
+        "emptyMemory": {
+          "rssBytes": 68964352,
+          "heapUsedBytes": 11410744,
+          "maxRSSKiB": 67348
+        },
+        "measuredMemory": {
+          "rssBytes": 86048768,
+          "heapUsedBytes": 15963296,
+          "maxRSSKiB": 85108
+        },
+        "filesWhileOpen": {},
+        "filesAfterClose": {}
+      },
+      {
+        "measurement": {
+          "hits": 131072,
+          "elapsedMs": 98.67593100000002,
+          "perSecond": 1328307.7106209414,
+          "meanUs": 0.7528376083374025,
+          "latencyUs": {
+            "p50": 0.8000000000265572,
+            "p95": 1.1999999999829924,
+            "p99": 1.599999999996271
+          },
+          "cpuUs": {
+            "user": 118801,
+            "system": 3943
+          },
+          "cpuUsPerHit": 0.93646240234375
+        },
+        "initialDispatches": 256,
+        "dispatchesFromGet": 0,
+        "emptyMemory": {
+          "rssBytes": 69103616,
+          "heapUsedBytes": 11416176,
+          "maxRSSKiB": 67484
+        },
+        "measuredMemory": {
+          "rssBytes": 86233088,
+          "heapUsedBytes": 20122672,
+          "maxRSSKiB": 85484
+        },
+        "filesWhileOpen": {},
+        "filesAfterClose": {}
+      }
+    ],
+    "upstreamMap": [
+      {
+        "measurement": {
+          "hits": 131072,
+          "elapsedMs": 24.54751200000001,
+          "perSecond": 5339522.79970369,
+          "meanUs": 0.18728265380859385,
+          "latencyUs": {
+            "p50": 0.3600000000005821,
+            "p95": 0.48000000001025,
+            "p99": 0.6799999999884676
+          },
+          "cpuUs": {
+            "user": 23385,
+            "system": 5066
+          },
+          "cpuUsPerHit": 0.21706390380859375
+        },
+        "initialDispatches": 256,
+        "dispatchesFromGet": 0,
+        "emptyMemory": {
+          "rssBytes": 68943872,
+          "heapUsedBytes": 11516888,
+          "maxRSSKiB": 67328
+        },
+        "measuredMemory": {
+          "rssBytes": 86376448,
+          "heapUsedBytes": 20960712,
+          "maxRSSKiB": 84352
+        },
+        "filesWhileOpen": {},
+        "filesAfterClose": {}
+      },
+      {
+        "measurement": {
+          "hits": 131072,
+          "elapsedMs": 24.128028999999998,
+          "perSecond": 5432354.213433679,
+          "meanUs": 0.1840822525024414,
+          "latencyUs": {
+            "p50": 0.3600000000005821,
+            "p95": 0.48000000001025,
+            "p99": 0.6800000000168893
+          },
+          "cpuUs": {
+            "user": 24968,
+            "system": 3024
+          },
+          "cpuUsPerHit": 0.21356201171875
+        },
+        "initialDispatches": 256,
+        "dispatchesFromGet": 0,
+        "emptyMemory": {
+          "rssBytes": 69341184,
+          "heapUsedBytes": 11421720,
+          "maxRSSKiB": 67716
+        },
+        "measuredMemory": {
+          "rssBytes": 86642688,
+          "heapUsedBytes": 20837544,
+          "maxRSSKiB": 84612
+        },
+        "filesWhileOpen": {},
+        "filesAfterClose": {}
+      },
+      {
+        "measurement": {
+          "hits": 131072,
+          "elapsedMs": 23.059343000000013,
+          "perSecond": 5684116.845826871,
+          "meanUs": 0.17592882537841806,
+          "latencyUs": {
+            "p50": 0.32000000001630724,
+            "p95": 0.48000000001025,
+            "p99": 0.7200000000011642
+          },
+          "cpuUs": {
+            "user": 24778,
+            "system": 2270
+          },
+          "cpuUsPerHit": 0.20635986328125
+        },
+        "initialDispatches": 256,
+        "dispatchesFromGet": 0,
+        "emptyMemory": {
+          "rssBytes": 69058560,
+          "heapUsedBytes": 11415008,
+          "maxRSSKiB": 67440
+        },
+        "measuredMemory": {
+          "rssBytes": 86491136,
+          "heapUsedBytes": 20817824,
+          "maxRSSKiB": 84464
+        },
+        "filesWhileOpen": {},
+        "filesAfterClose": {}
+      },
+      {
+        "measurement": {
+          "hits": 131072,
+          "elapsedMs": 27.915773,
+          "perSecond": 4695266.722508454,
+          "meanUs": 0.21298044586181641,
+          "latencyUs": {
+            "p50": 0.31999999998788553,
+            "p95": 0.4799999999818283,
+            "p99": 0.6400000000326145
+          },
+          "cpuUs": {
+            "user": 26024,
+            "system": 1033
+          },
+          "cpuUsPerHit": 0.20642852783203125
+        },
+        "initialDispatches": 256,
+        "dispatchesFromGet": 0,
+        "emptyMemory": {
+          "rssBytes": 69795840,
+          "heapUsedBytes": 11440984,
+          "maxRSSKiB": 68160
+        },
+        "measuredMemory": {
+          "rssBytes": 85655552,
+          "heapUsedBytes": 20784048,
+          "maxRSSKiB": 83648
+        },
+        "filesWhileOpen": {},
+        "filesAfterClose": {}
+      },
+      {
+        "measurement": {
+          "hits": 131072,
+          "elapsedMs": 24.517471999999998,
+          "perSecond": 5346065.042921228,
+          "meanUs": 0.18705346679687498,
+          "latencyUs": {
+            "p50": 0.3600000000005821,
+            "p95": 0.48000000001025,
+            "p99": 0.6799999999884676
+          },
+          "cpuUs": {
+            "user": 23846,
+            "system": 4344
+          },
+          "cpuUsPerHit": 0.2150726318359375
+        },
+        "initialDispatches": 256,
+        "dispatchesFromGet": 0,
+        "emptyMemory": {
+          "rssBytes": 69357568,
+          "heapUsedBytes": 11509400,
+          "maxRSSKiB": 67732
+        },
+        "measuredMemory": {
+          "rssBytes": 86396928,
+          "heapUsedBytes": 20996960,
+          "maxRSSKiB": 84372
+        },
+        "filesWhileOpen": {},
+        "filesAfterClose": {}
+      }
+    ],
+    "harbour": [
+      {
+        "measurement": {
+          "hits": 131072,
+          "elapsedMs": 61.05461799999989,
+          "perSecond": 2146799.116817015,
+          "meanUs": 0.465809768676757,
+          "latencyUs": {
+            "p50": 0.7200000000011642,
+            "p95": 0.8800000000519503,
+            "p99": 1.1600000000271393
+          },
+          "cpuUs": {
+            "user": 66193,
+            "system": 0
+          },
+          "cpuUsPerHit": 0.5050125122070312
+        },
+        "initialDispatches": 256,
+        "dispatchesFromGet": 0,
+        "emptyMemory": {
+          "rssBytes": 54923264,
+          "heapUsedBytes": 5605464,
+          "maxRSSKiB": 53636
+        },
+        "measuredMemory": {
+          "rssBytes": 64188416,
+          "heapUsedBytes": 6252640,
+          "maxRSSKiB": 62852
+        },
+        "filesWhileOpen": {
+          "host-lock.sqlite": {
+            "logicalBytes": 0,
+            "allocatedBytes": 0
+          },
+          "host-lock.sqlite-journal": {
+            "logicalBytes": 512,
+            "allocatedBytes": 4096
+          },
+          "receipts.sqlite": {
+            "logicalBytes": 77824,
+            "allocatedBytes": 77824
+          },
+          "receipts.sqlite-shm": {
+            "logicalBytes": 32768,
+            "allocatedBytes": 32768
+          },
+          "receipts.sqlite-wal": {
+            "logicalBytes": 4124152,
+            "allocatedBytes": 4128768
+          }
+        },
+        "filesAfterClose": {
+          "host-lock.sqlite": {
+            "logicalBytes": 0,
+            "allocatedBytes": 0
+          },
+          "receipts.sqlite": {
+            "logicalBytes": 86016,
+            "allocatedBytes": 86016
+          }
+        }
+      },
+      {
+        "measurement": {
+          "hits": 131072,
+          "elapsedMs": 62.02838399999996,
+          "perSecond": 2113097.126631577,
+          "meanUs": 0.4732390136718747,
+          "latencyUs": {
+            "p50": 0.7200000000011642,
+            "p95": 0.8800000000519503,
+            "p99": 1.199999999926149
+          },
+          "cpuUs": {
+            "user": 65512,
+            "system": 1439
+          },
+          "cpuUsPerHit": 0.5107955932617188
+        },
+        "initialDispatches": 256,
+        "dispatchesFromGet": 0,
+        "emptyMemory": {
+          "rssBytes": 54792192,
+          "heapUsedBytes": 5606472,
+          "maxRSSKiB": 53508
+        },
+        "measuredMemory": {
+          "rssBytes": 64233472,
+          "heapUsedBytes": 6149968,
+          "maxRSSKiB": 62852
+        },
+        "filesWhileOpen": {
+          "host-lock.sqlite": {
+            "logicalBytes": 0,
+            "allocatedBytes": 0
+          },
+          "host-lock.sqlite-journal": {
+            "logicalBytes": 512,
+            "allocatedBytes": 4096
+          },
+          "receipts.sqlite": {
+            "logicalBytes": 77824,
+            "allocatedBytes": 77824
+          },
+          "receipts.sqlite-shm": {
+            "logicalBytes": 32768,
+            "allocatedBytes": 32768
+          },
+          "receipts.sqlite-wal": {
+            "logicalBytes": 4124152,
+            "allocatedBytes": 4124672
+          }
+        },
+        "filesAfterClose": {
+          "host-lock.sqlite": {
+            "logicalBytes": 0,
+            "allocatedBytes": 0
+          },
+          "receipts.sqlite": {
+            "logicalBytes": 86016,
+            "allocatedBytes": 86016
+          }
+        }
+      },
+      {
+        "measurement": {
+          "hits": 131072,
+          "elapsedMs": 60.22265200000004,
+          "perSecond": 2176456.7923710817,
+          "meanUs": 0.45946237182617217,
+          "latencyUs": {
+            "p50": 0.7200000000011642,
+            "p95": 0.8800000000519503,
+            "p99": 1.1600000000271393
+          },
+          "cpuUs": {
+            "user": 63738,
+            "system": 1626
+          },
+          "cpuUsPerHit": 0.498687744140625
+        },
+        "initialDispatches": 256,
+        "dispatchesFromGet": 0,
+        "emptyMemory": {
+          "rssBytes": 54923264,
+          "heapUsedBytes": 5605720,
+          "maxRSSKiB": 53636
+        },
+        "measuredMemory": {
+          "rssBytes": 64049152,
+          "heapUsedBytes": 6189520,
+          "maxRSSKiB": 62852
+        },
+        "filesWhileOpen": {
+          "host-lock.sqlite": {
+            "logicalBytes": 0,
+            "allocatedBytes": 0
+          },
+          "host-lock.sqlite-journal": {
+            "logicalBytes": 512,
+            "allocatedBytes": 4096
+          },
+          "receipts.sqlite": {
+            "logicalBytes": 77824,
+            "allocatedBytes": 77824
+          },
+          "receipts.sqlite-shm": {
+            "logicalBytes": 32768,
+            "allocatedBytes": 32768
+          },
+          "receipts.sqlite-wal": {
+            "logicalBytes": 4124152,
+            "allocatedBytes": 4124672
+          }
+        },
+        "filesAfterClose": {
+          "host-lock.sqlite": {
+            "logicalBytes": 0,
+            "allocatedBytes": 0
+          },
+          "receipts.sqlite": {
+            "logicalBytes": 86016,
+            "allocatedBytes": 86016
+          }
+        }
+      },
+      {
+        "measurement": {
+          "hits": 131072,
+          "elapsedMs": 68.94102600000019,
+          "perSecond": 1901219.1666541144,
+          "meanUs": 0.5259782867431655,
+          "latencyUs": {
+            "p50": 0.7200000000011642,
+            "p95": 0.8800000000519503,
+            "p99": 1.2800000001789158
+          },
+          "cpuUs": {
+            "user": 67063,
+            "system": 0
+          },
+          "cpuUsPerHit": 0.5116500854492188
+        },
+        "initialDispatches": 256,
+        "dispatchesFromGet": 0,
+        "emptyMemory": {
+          "rssBytes": 54665216,
+          "heapUsedBytes": 5600760,
+          "maxRSSKiB": 53384
+        },
+        "measuredMemory": {
+          "rssBytes": 63860736,
+          "heapUsedBytes": 6208400,
+          "maxRSSKiB": 62728
+        },
+        "filesWhileOpen": {
+          "host-lock.sqlite": {
+            "logicalBytes": 0,
+            "allocatedBytes": 0
+          },
+          "host-lock.sqlite-journal": {
+            "logicalBytes": 512,
+            "allocatedBytes": 4096
+          },
+          "receipts.sqlite": {
+            "logicalBytes": 77824,
+            "allocatedBytes": 77824
+          },
+          "receipts.sqlite-shm": {
+            "logicalBytes": 32768,
+            "allocatedBytes": 32768
+          },
+          "receipts.sqlite-wal": {
+            "logicalBytes": 4124152,
+            "allocatedBytes": 4124672
+          }
+        },
+        "filesAfterClose": {
+          "host-lock.sqlite": {
+            "logicalBytes": 0,
+            "allocatedBytes": 0
+          },
+          "receipts.sqlite": {
+            "logicalBytes": 86016,
+            "allocatedBytes": 86016
+          }
+        }
+      },
+      {
+        "measurement": {
+          "hits": 131072,
+          "elapsedMs": 61.033457999999996,
+          "perSecond": 2147543.4015224897,
+          "meanUs": 0.46564833068847655,
+          "latencyUs": {
+            "p50": 0.7200000000011642,
+            "p95": 0.8800000000519503,
+            "p99": 1.199999999926149
+          },
+          "cpuUs": {
+            "user": 65088,
+            "system": 953
+          },
+          "cpuUsPerHit": 0.5038528442382812
+        },
+        "initialDispatches": 256,
+        "dispatchesFromGet": 0,
+        "emptyMemory": {
+          "rssBytes": 54792192,
+          "heapUsedBytes": 5606192,
+          "maxRSSKiB": 53508
+        },
+        "measuredMemory": {
+          "rssBytes": 64233472,
+          "heapUsedBytes": 6098048,
+          "maxRSSKiB": 62852
+        },
+        "filesWhileOpen": {
+          "host-lock.sqlite": {
+            "logicalBytes": 0,
+            "allocatedBytes": 0
+          },
+          "host-lock.sqlite-journal": {
+            "logicalBytes": 512,
+            "allocatedBytes": 4096
+          },
+          "receipts.sqlite": {
+            "logicalBytes": 77824,
+            "allocatedBytes": 77824
+          },
+          "receipts.sqlite-shm": {
+            "logicalBytes": 32768,
+            "allocatedBytes": 32768
+          },
+          "receipts.sqlite-wal": {
+            "logicalBytes": 4124152,
+            "allocatedBytes": 4124672
+          }
+        },
+        "filesAfterClose": {
+          "host-lock.sqlite": {
+            "logicalBytes": 0,
+            "allocatedBytes": 0
+          },
+          "receipts.sqlite": {
+            "logicalBytes": 86016,
+            "allocatedBytes": 86016
+          }
+        }
+      }
+    ],
+    "harbourNoCache": [
+      {
+        "measurement": {
+          "hits": 131072,
+          "elapsedMs": 1286.3372410000002,
+          "perSecond": 101895.518393065,
+          "meanUs": 9.813974311828614,
+          "latencyUs": {
+            "p50": 9.560999999848718,
+            "p95": 11.759999999867432,
+            "p99": 30.799999999999272
+          },
+          "cpuUs": {
+            "user": 934382,
+            "system": 364913
+          },
+          "cpuUsPerHit": 9.912834167480469
+        },
+        "initialDispatches": 256,
+        "dispatchesFromGet": 0,
+        "emptyMemory": {
+          "rssBytes": 54788096,
+          "heapUsedBytes": 5602840,
+          "maxRSSKiB": 53504
+        },
+        "measuredMemory": {
+          "rssBytes": 72925184,
+          "heapUsedBytes": 8765272,
+          "maxRSSKiB": 71216
+        },
+        "filesWhileOpen": {
+          "host-lock.sqlite": {
+            "logicalBytes": 0,
+            "allocatedBytes": 0
+          },
+          "host-lock.sqlite-journal": {
+            "logicalBytes": 512,
+            "allocatedBytes": 4096
+          },
+          "receipts.sqlite": {
+            "logicalBytes": 77824,
+            "allocatedBytes": 77824
+          },
+          "receipts.sqlite-shm": {
+            "logicalBytes": 32768,
+            "allocatedBytes": 32768
+          },
+          "receipts.sqlite-wal": {
+            "logicalBytes": 4124152,
+            "allocatedBytes": 4124672
+          }
+        },
+        "filesAfterClose": {
+          "host-lock.sqlite": {
+            "logicalBytes": 0,
+            "allocatedBytes": 0
+          },
+          "receipts.sqlite": {
+            "logicalBytes": 86016,
+            "allocatedBytes": 86016
+          }
+        }
+      },
+      {
+        "measurement": {
+          "hits": 131072,
+          "elapsedMs": 1322.2435040000003,
+          "perSecond": 99128.48851477509,
+          "meanUs": 10.087917358398439,
+          "latencyUs": {
+            "p50": 9.720000000015716,
+            "p95": 11.880000000019209,
+            "p99": 32.881000000088534
+          },
+          "cpuUs": {
+            "user": 937630,
+            "system": 396510
+          },
+          "cpuUsPerHit": 10.178680419921875
+        },
+        "initialDispatches": 256,
+        "dispatchesFromGet": 0,
+        "emptyMemory": {
+          "rssBytes": 54923264,
+          "heapUsedBytes": 5603296,
+          "maxRSSKiB": 53636
+        },
+        "measuredMemory": {
+          "rssBytes": 73052160,
+          "heapUsedBytes": 8817200,
+          "maxRSSKiB": 71340
+        },
+        "filesWhileOpen": {
+          "host-lock.sqlite": {
+            "logicalBytes": 0,
+            "allocatedBytes": 0
+          },
+          "host-lock.sqlite-journal": {
+            "logicalBytes": 512,
+            "allocatedBytes": 4096
+          },
+          "receipts.sqlite": {
+            "logicalBytes": 77824,
+            "allocatedBytes": 77824
+          },
+          "receipts.sqlite-shm": {
+            "logicalBytes": 32768,
+            "allocatedBytes": 32768
+          },
+          "receipts.sqlite-wal": {
+            "logicalBytes": 4124152,
+            "allocatedBytes": 4124672
+          }
+        },
+        "filesAfterClose": {
+          "host-lock.sqlite": {
+            "logicalBytes": 0,
+            "allocatedBytes": 0
+          },
+          "receipts.sqlite": {
+            "logicalBytes": 86016,
+            "allocatedBytes": 86016
+          }
+        }
+      },
+      {
+        "measurement": {
+          "hits": 131072,
+          "elapsedMs": 1397.4342890000003,
+          "perSecond": 93794.75015873178,
+          "meanUs": 10.661577522277835,
+          "latencyUs": {
+            "p50": 9.44100000015169,
+            "p95": 11.880000000019209,
+            "p99": 45.07999999987078
+          },
+          "cpuUs": {
+            "user": 973329,
+            "system": 362424
+          },
+          "cpuUsPerHit": 10.190986633300781
+        },
+        "initialDispatches": 256,
+        "dispatchesFromGet": 0,
+        "emptyMemory": {
+          "rssBytes": 54919168,
+          "heapUsedBytes": 5605560,
+          "maxRSSKiB": 53632
+        },
+        "measuredMemory": {
+          "rssBytes": 73097216,
+          "heapUsedBytes": 8828560,
+          "maxRSSKiB": 71384
+        },
+        "filesWhileOpen": {
+          "host-lock.sqlite": {
+            "logicalBytes": 0,
+            "allocatedBytes": 0
+          },
+          "host-lock.sqlite-journal": {
+            "logicalBytes": 512,
+            "allocatedBytes": 4096
+          },
+          "receipts.sqlite": {
+            "logicalBytes": 77824,
+            "allocatedBytes": 77824
+          },
+          "receipts.sqlite-shm": {
+            "logicalBytes": 32768,
+            "allocatedBytes": 32768
+          },
+          "receipts.sqlite-wal": {
+            "logicalBytes": 4124152,
+            "allocatedBytes": 4124672
+          }
+        },
+        "filesAfterClose": {
+          "host-lock.sqlite": {
+            "logicalBytes": 0,
+            "allocatedBytes": 0
+          },
+          "receipts.sqlite": {
+            "logicalBytes": 86016,
+            "allocatedBytes": 86016
+          }
+        }
+      },
+      {
+        "measurement": {
+          "hits": 131072,
+          "elapsedMs": 1177.645809,
+          "perSecond": 111300.01822135299,
+          "meanUs": 8.984724494934083,
+          "latencyUs": {
+            "p50": 8.799999999610009,
+            "p95": 14.239999999972497,
+            "p99": 40.95999999981359
+          },
+          "cpuUs": {
+            "user": 825989,
+            "system": 307440
+          },
+          "cpuUsPerHit": 8.647377014160156
+        },
+        "initialDispatches": 256,
+        "dispatchesFromGet": 0,
+        "emptyMemory": {
+          "rssBytes": 54923264,
+          "heapUsedBytes": 5616376,
+          "maxRSSKiB": 53636
+        },
+        "measuredMemory": {
+          "rssBytes": 72990720,
+          "heapUsedBytes": 8880552,
+          "maxRSSKiB": 71280
+        },
+        "filesWhileOpen": {
+          "host-lock.sqlite": {
+            "logicalBytes": 0,
+            "allocatedBytes": 0
+          },
+          "host-lock.sqlite-journal": {
+            "logicalBytes": 512,
+            "allocatedBytes": 4096
+          },
+          "receipts.sqlite": {
+            "logicalBytes": 77824,
+            "allocatedBytes": 77824
+          },
+          "receipts.sqlite-shm": {
+            "logicalBytes": 32768,
+            "allocatedBytes": 32768
+          },
+          "receipts.sqlite-wal": {
+            "logicalBytes": 4124152,
+            "allocatedBytes": 4124672
+          }
+        },
+        "filesAfterClose": {
+          "host-lock.sqlite": {
+            "logicalBytes": 0,
+            "allocatedBytes": 0
+          },
+          "receipts.sqlite": {
+            "logicalBytes": 86016,
+            "allocatedBytes": 86016
+          }
+        }
+      },
+      {
+        "measurement": {
+          "hits": 131072,
+          "elapsedMs": 1234.4208409999999,
+          "perSecond": 106180.96814844687,
+          "meanUs": 9.417883613586424,
+          "latencyUs": {
+            "p50": 9.039999999913562,
+            "p95": 11.079999999765278,
+            "p99": 30.279999999947904
+          },
+          "cpuUs": {
+            "user": 908404,
+            "system": 337220
+          },
+          "cpuUsPerHit": 9.50335693359375
+        },
+        "initialDispatches": 256,
+        "dispatchesFromGet": 0,
+        "emptyMemory": {
+          "rssBytes": 54923264,
+          "heapUsedBytes": 5605920,
+          "maxRSSKiB": 53636
+        },
+        "measuredMemory": {
+          "rssBytes": 73011200,
+          "heapUsedBytes": 8710320,
+          "maxRSSKiB": 71300
+        },
+        "filesWhileOpen": {
+          "host-lock.sqlite": {
+            "logicalBytes": 0,
+            "allocatedBytes": 0
+          },
+          "host-lock.sqlite-journal": {
+            "logicalBytes": 512,
+            "allocatedBytes": 4096
+          },
+          "receipts.sqlite": {
+            "logicalBytes": 77824,
+            "allocatedBytes": 77824
+          },
+          "receipts.sqlite-shm": {
+            "logicalBytes": 32768,
+            "allocatedBytes": 32768
+          },
+          "receipts.sqlite-wal": {
+            "logicalBytes": 4124152,
+            "allocatedBytes": 4128768
+          }
+        },
+        "filesAfterClose": {
+          "host-lock.sqlite": {
+            "logicalBytes": 0,
+            "allocatedBytes": 0
+          },
+          "receipts.sqlite": {
+            "logicalBytes": 86016,
+            "allocatedBytes": 86016
+          }
+        }
+      }
+    ],
+    "harbour1024": [
+      {
+        "measurement": {
+          "hits": 131072,
+          "elapsedMs": 1503.3708250000004,
+          "perSecond": 87185.40882952146,
+          "meanUs": 11.469809150695804,
+          "latencyUs": {
+            "p50": 11.840000000120199,
+            "p95": 15.279999999620486,
+            "p99": 50.920000000587606
+          },
+          "cpuUs": {
+            "user": 1154423,
+            "system": 296332
+          },
+          "cpuUsPerHit": 11.068382263183594
+        },
+        "initialDispatches": 1024,
+        "dispatchesFromGet": 0,
+        "emptyMemory": {
+          "rssBytes": 54784000,
+          "heapUsedBytes": 5594592,
+          "maxRSSKiB": 53500
+        },
+        "measuredMemory": {
+          "rssBytes": 80564224,
+          "heapUsedBytes": 14968472,
+          "maxRSSKiB": 78676
+        },
+        "filesWhileOpen": {
+          "host-lock.sqlite": {
+            "logicalBytes": 0,
+            "allocatedBytes": 0
+          },
+          "host-lock.sqlite-journal": {
+            "logicalBytes": 512,
+            "allocatedBytes": 4096
+          },
+          "receipts.sqlite": {
+            "logicalBytes": 294912,
+            "allocatedBytes": 294912
+          },
+          "receipts.sqlite-shm": {
+            "logicalBytes": 32768,
+            "allocatedBytes": 32768
+          },
+          "receipts.sqlite-wal": {
+            "logicalBytes": 4124152,
+            "allocatedBytes": 4124672
+          }
+        },
+        "filesAfterClose": {
+          "host-lock.sqlite": {
+            "logicalBytes": 0,
+            "allocatedBytes": 0
+          },
+          "receipts.sqlite": {
+            "logicalBytes": 323584,
+            "allocatedBytes": 323584
+          }
+        }
+      },
+      {
+        "measurement": {
+          "hits": 131072,
+          "elapsedMs": 1433.2147909999999,
+          "perSecond": 91453.14493199367,
+          "meanUs": 10.934561088562011,
+          "latencyUs": {
+            "p50": 11.959999999817228,
+            "p95": 14.639999999417341,
+            "p99": 35.5199999994511
+          },
+          "cpuUs": {
+            "user": 1140250,
+            "system": 314396
+          },
+          "cpuUsPerHit": 11.098068237304688
+        },
+        "initialDispatches": 1024,
+        "dispatchesFromGet": 0,
+        "emptyMemory": {
+          "rssBytes": 54923264,
+          "heapUsedBytes": 5605464,
+          "maxRSSKiB": 53636
+        },
+        "measuredMemory": {
+          "rssBytes": 80228352,
+          "heapUsedBytes": 14797440,
+          "maxRSSKiB": 78348
+        },
+        "filesWhileOpen": {
+          "host-lock.sqlite": {
+            "logicalBytes": 0,
+            "allocatedBytes": 0
+          },
+          "host-lock.sqlite-journal": {
+            "logicalBytes": 512,
+            "allocatedBytes": 4096
+          },
+          "receipts.sqlite": {
+            "logicalBytes": 294912,
+            "allocatedBytes": 294912
+          },
+          "receipts.sqlite-shm": {
+            "logicalBytes": 32768,
+            "allocatedBytes": 32768
+          },
+          "receipts.sqlite-wal": {
+            "logicalBytes": 4124152,
+            "allocatedBytes": 4124672
+          }
+        },
+        "filesAfterClose": {
+          "host-lock.sqlite": {
+            "logicalBytes": 0,
+            "allocatedBytes": 0
+          },
+          "receipts.sqlite": {
+            "logicalBytes": 323584,
+            "allocatedBytes": 323584
+          }
+        }
+      },
+      {
+        "measurement": {
+          "hits": 131072,
+          "elapsedMs": 1646.103948,
+          "perSecond": 79625.59117803659,
+          "meanUs": 12.558776458740233,
+          "latencyUs": {
+            "p50": 12.960000000020955,
+            "p95": 16.599999999925785,
+            "p99": 36.16000000056374
+          },
+          "cpuUs": {
+            "user": 1322047,
+            "system": 348018
+          },
+          "cpuUsPerHit": 12.741584777832031
+        },
+        "initialDispatches": 1024,
+        "dispatchesFromGet": 0,
+        "emptyMemory": {
+          "rssBytes": 54804480,
+          "heapUsedBytes": 5600832,
+          "maxRSSKiB": 53520
+        },
+        "measuredMemory": {
+          "rssBytes": 81686528,
+          "heapUsedBytes": 18010768,
+          "maxRSSKiB": 79772
+        },
+        "filesWhileOpen": {
+          "host-lock.sqlite": {
+            "logicalBytes": 0,
+            "allocatedBytes": 0
+          },
+          "host-lock.sqlite-journal": {
+            "logicalBytes": 512,
+            "allocatedBytes": 4096
+          },
+          "receipts.sqlite": {
+            "logicalBytes": 294912,
+            "allocatedBytes": 294912
+          },
+          "receipts.sqlite-shm": {
+            "logicalBytes": 32768,
+            "allocatedBytes": 32768
+          },
+          "receipts.sqlite-wal": {
+            "logicalBytes": 4124152,
+            "allocatedBytes": 4124672
+          }
+        },
+        "filesAfterClose": {
+          "host-lock.sqlite": {
+            "logicalBytes": 0,
+            "allocatedBytes": 0
+          },
+          "receipts.sqlite": {
+            "logicalBytes": 323584,
+            "allocatedBytes": 323584
+          }
+        }
+      },
+      {
+        "measurement": {
+          "hits": 131072,
+          "elapsedMs": 1440.4513559999996,
+          "perSecond": 90993.7010049231,
+          "meanUs": 10.989771697998044,
+          "latencyUs": {
+            "p50": 11.999999999716238,
+            "p95": 15.199999999822467,
+            "p99": 37.79999999915162
+          },
+          "cpuUs": {
+            "user": 1144901,
+            "system": 317414
+          },
+          "cpuUsPerHit": 11.156578063964844
+        },
+        "initialDispatches": 1024,
+        "dispatchesFromGet": 0,
+        "emptyMemory": {
+          "rssBytes": 54808576,
+          "heapUsedBytes": 5625096,
+          "maxRSSKiB": 53524
+        },
+        "measuredMemory": {
+          "rssBytes": 79855616,
+          "heapUsedBytes": 14756296,
+          "maxRSSKiB": 77984
+        },
+        "filesWhileOpen": {
+          "host-lock.sqlite": {
+            "logicalBytes": 0,
+            "allocatedBytes": 0
+          },
+          "host-lock.sqlite-journal": {
+            "logicalBytes": 512,
+            "allocatedBytes": 4096
+          },
+          "receipts.sqlite": {
+            "logicalBytes": 294912,
+            "allocatedBytes": 294912
+          },
+          "receipts.sqlite-shm": {
+            "logicalBytes": 32768,
+            "allocatedBytes": 32768
+          },
+          "receipts.sqlite-wal": {
+            "logicalBytes": 4124152,
+            "allocatedBytes": 4124672
+          }
+        },
+        "filesAfterClose": {
+          "host-lock.sqlite": {
+            "logicalBytes": 0,
+            "allocatedBytes": 0
+          },
+          "receipts.sqlite": {
+            "logicalBytes": 323584,
+            "allocatedBytes": 323584
+          }
+        }
+      },
+      {
+        "measurement": {
+          "hits": 131072,
+          "elapsedMs": 1606.7224250000004,
+          "perSecond": 81577.2519014913,
+          "meanUs": 12.25831928253174,
+          "latencyUs": {
+            "p50": 12.759999999616412,
+            "p95": 15.600000000631553,
+            "p99": 41.00000000016735
+          },
+          "cpuUs": {
+            "user": 1332641,
+            "system": 291638
+          },
+          "cpuUsPerHit": 12.392265319824219
+        },
+        "initialDispatches": 1024,
+        "dispatchesFromGet": 0,
+        "emptyMemory": {
+          "rssBytes": 54923264,
+          "heapUsedBytes": 5605464,
+          "maxRSSKiB": 53636
+        },
+        "measuredMemory": {
+          "rssBytes": 80158720,
+          "heapUsedBytes": 14860200,
+          "maxRSSKiB": 78280
+        },
+        "filesWhileOpen": {
+          "host-lock.sqlite": {
+            "logicalBytes": 0,
+            "allocatedBytes": 0
+          },
+          "host-lock.sqlite-journal": {
+            "logicalBytes": 512,
+            "allocatedBytes": 4096
+          },
+          "receipts.sqlite": {
+            "logicalBytes": 294912,
+            "allocatedBytes": 294912
+          },
+          "receipts.sqlite-shm": {
+            "logicalBytes": 32768,
+            "allocatedBytes": 32768
+          },
+          "receipts.sqlite-wal": {
+            "logicalBytes": 4124152,
+            "allocatedBytes": 4124672
+          }
+        },
+        "filesAfterClose": {
+          "host-lock.sqlite": {
+            "logicalBytes": 0,
+            "allocatedBytes": 0
+          },
+          "receipts.sqlite": {
+            "logicalBytes": 323584,
+            "allocatedBytes": 323584
+          }
+        }
+      }
+    ],
+    "harbourNoCache1024": [
+      {
+        "measurement": {
+          "hits": 131072,
+          "elapsedMs": 1149.9668770000007,
+          "perSecond": 113978.93506457919,
+          "meanUs": 8.773551002502447,
+          "latencyUs": {
+            "p50": 9.200999999848136,
+            "p95": 11.319999999614083,
+            "p99": 30.560000000150467
+          },
+          "cpuUs": {
+            "user": 841744,
+            "system": 320530
+          },
+          "cpuUsPerHit": 8.867446899414062
+        },
+        "initialDispatches": 1024,
+        "dispatchesFromGet": 0,
+        "emptyMemory": {
+          "rssBytes": 54820864,
+          "heapUsedBytes": 5600928,
+          "maxRSSKiB": 53536
+        },
+        "measuredMemory": {
+          "rssBytes": 71503872,
+          "heapUsedBytes": 9113816,
+          "maxRSSKiB": 69828
+        },
+        "filesWhileOpen": {
+          "host-lock.sqlite": {
+            "logicalBytes": 0,
+            "allocatedBytes": 0
+          },
+          "host-lock.sqlite-journal": {
+            "logicalBytes": 512,
+            "allocatedBytes": 4096
+          },
+          "receipts.sqlite": {
+            "logicalBytes": 294912,
+            "allocatedBytes": 294912
+          },
+          "receipts.sqlite-shm": {
+            "logicalBytes": 32768,
+            "allocatedBytes": 32768
+          },
+          "receipts.sqlite-wal": {
+            "logicalBytes": 4124152,
+            "allocatedBytes": 4124672
+          }
+        },
+        "filesAfterClose": {
+          "host-lock.sqlite": {
+            "logicalBytes": 0,
+            "allocatedBytes": 0
+          },
+          "receipts.sqlite": {
+            "logicalBytes": 323584,
+            "allocatedBytes": 323584
+          }
+        }
+      },
+      {
+        "measurement": {
+          "hits": 131072,
+          "elapsedMs": 1360.0530580000004,
+          "perSecond": 96372.71077699379,
+          "meanUs": 10.376381362915042,
+          "latencyUs": {
+            "p50": 9.879999999611755,
+            "p95": 12.35999999971682,
+            "p99": 32.639999999446445
+          },
+          "cpuUs": {
+            "user": 980254,
+            "system": 390478
+          },
+          "cpuUsPerHit": 10.457855224609375
+        },
+        "initialDispatches": 1024,
+        "dispatchesFromGet": 0,
+        "emptyMemory": {
+          "rssBytes": 54874112,
+          "heapUsedBytes": 5604368,
+          "maxRSSKiB": 53588
+        },
+        "measuredMemory": {
+          "rssBytes": 71249920,
+          "heapUsedBytes": 9128504,
+          "maxRSSKiB": 69580
+        },
+        "filesWhileOpen": {
+          "host-lock.sqlite": {
+            "logicalBytes": 0,
+            "allocatedBytes": 0
+          },
+          "host-lock.sqlite-journal": {
+            "logicalBytes": 512,
+            "allocatedBytes": 4096
+          },
+          "receipts.sqlite": {
+            "logicalBytes": 294912,
+            "allocatedBytes": 294912
+          },
+          "receipts.sqlite-shm": {
+            "logicalBytes": 32768,
+            "allocatedBytes": 32768
+          },
+          "receipts.sqlite-wal": {
+            "logicalBytes": 4124152,
+            "allocatedBytes": 4124672
+          }
+        },
+        "filesAfterClose": {
+          "host-lock.sqlite": {
+            "logicalBytes": 0,
+            "allocatedBytes": 0
+          },
+          "receipts.sqlite": {
+            "logicalBytes": 323584,
+            "allocatedBytes": 323584
+          }
+        }
+      },
+      {
+        "measurement": {
+          "hits": 131072,
+          "elapsedMs": 1088.0477349999996,
+          "perSecond": 120465.30293084985,
+          "meanUs": 8.301145439147946,
+          "latencyUs": {
+            "p50": 8.64000000001397,
+            "p95": 10.599999999612919,
+            "p99": 28.56100000008155
+          },
+          "cpuUs": {
+            "user": 828410,
+            "system": 271641
+          },
+          "cpuUsPerHit": 8.392723083496094
+        },
+        "initialDispatches": 1024,
+        "dispatchesFromGet": 0,
+        "emptyMemory": {
+          "rssBytes": 54849536,
+          "heapUsedBytes": 5605848,
+          "maxRSSKiB": 53564
+        },
+        "measuredMemory": {
+          "rssBytes": 74592256,
+          "heapUsedBytes": 8792680,
+          "maxRSSKiB": 72844
+        },
+        "filesWhileOpen": {
+          "host-lock.sqlite": {
+            "logicalBytes": 0,
+            "allocatedBytes": 0
+          },
+          "host-lock.sqlite-journal": {
+            "logicalBytes": 512,
+            "allocatedBytes": 4096
+          },
+          "receipts.sqlite": {
+            "logicalBytes": 294912,
+            "allocatedBytes": 294912
+          },
+          "receipts.sqlite-shm": {
+            "logicalBytes": 32768,
+            "allocatedBytes": 32768
+          },
+          "receipts.sqlite-wal": {
+            "logicalBytes": 4124152,
+            "allocatedBytes": 4124672
+          }
+        },
+        "filesAfterClose": {
+          "host-lock.sqlite": {
+            "logicalBytes": 0,
+            "allocatedBytes": 0
+          },
+          "receipts.sqlite": {
+            "logicalBytes": 323584,
+            "allocatedBytes": 323584
+          }
+        }
+      },
+      {
+        "measurement": {
+          "hits": 131072,
+          "elapsedMs": 1341.4869829999998,
+          "perSecond": 97706.5015620804,
+          "meanUs": 10.23473345184326,
+          "latencyUs": {
+            "p50": 9.801000000152271,
+            "p95": 11.999999999716238,
+            "p99": 31.079999999747088
+          },
+          "cpuUs": {
+            "user": 976229,
+            "system": 378057
+          },
+          "cpuUsPerHit": 10.332382202148438
+        },
+        "initialDispatches": 1024,
+        "dispatchesFromGet": 0,
+        "emptyMemory": {
+          "rssBytes": 54906880,
+          "heapUsedBytes": 5605560,
+          "maxRSSKiB": 53620
+        },
+        "measuredMemory": {
+          "rssBytes": 71553024,
+          "heapUsedBytes": 9216488,
+          "maxRSSKiB": 69876
+        },
+        "filesWhileOpen": {
+          "host-lock.sqlite": {
+            "logicalBytes": 0,
+            "allocatedBytes": 0
+          },
+          "host-lock.sqlite-journal": {
+            "logicalBytes": 512,
+            "allocatedBytes": 4096
+          },
+          "receipts.sqlite": {
+            "logicalBytes": 294912,
+            "allocatedBytes": 294912
+          },
+          "receipts.sqlite-shm": {
+            "logicalBytes": 32768,
+            "allocatedBytes": 32768
+          },
+          "receipts.sqlite-wal": {
+            "logicalBytes": 4124152,
+            "allocatedBytes": 4128768
+          }
+        },
+        "filesAfterClose": {
+          "host-lock.sqlite": {
+            "logicalBytes": 0,
+            "allocatedBytes": 0
+          },
+          "receipts.sqlite": {
+            "logicalBytes": 323584,
+            "allocatedBytes": 323584
+          }
+        }
+      },
+      {
+        "measurement": {
+          "hits": 131072,
+          "elapsedMs": 1304.9672769999997,
+          "perSecond": 100440.83273974695,
+          "meanUs": 9.956110206604002,
+          "latencyUs": {
+            "p50": 9.560000000419677,
+            "p95": 11.400000000321597,
+            "p99": 32.40000000005239
+          },
+          "cpuUs": {
+            "user": 954147,
+            "system": 364050
+          },
+          "cpuUsPerHit": 10.057044982910156
+        },
+        "initialDispatches": 1024,
+        "dispatchesFromGet": 0,
+        "emptyMemory": {
+          "rssBytes": 54673408,
+          "heapUsedBytes": 5600928,
+          "maxRSSKiB": 53392
+        },
+        "measuredMemory": {
+          "rssBytes": 71778304,
+          "heapUsedBytes": 9032080,
+          "maxRSSKiB": 70096
+        },
+        "filesWhileOpen": {
+          "host-lock.sqlite": {
+            "logicalBytes": 0,
+            "allocatedBytes": 0
+          },
+          "host-lock.sqlite-journal": {
+            "logicalBytes": 512,
+            "allocatedBytes": 4096
+          },
+          "receipts.sqlite": {
+            "logicalBytes": 294912,
+            "allocatedBytes": 294912
+          },
+          "receipts.sqlite-shm": {
+            "logicalBytes": 32768,
+            "allocatedBytes": 32768
+          },
+          "receipts.sqlite-wal": {
+            "logicalBytes": 4124152,
+            "allocatedBytes": 4128768
+          }
+        },
+        "filesAfterClose": {
+          "host-lock.sqlite": {
+            "logicalBytes": 0,
+            "allocatedBytes": 0
+          },
+          "receipts.sqlite": {
+            "logicalBytes": 323584,
+            "allocatedBytes": 323584
+          }
+        }
+      }
+    ],
+    "harbourHttp": [
+      {
+        "measurement": {
+          "hits": 1024,
+          "elapsedMs": 728.0645059999999,
+          "perSecond": 1406.4687834129907,
+          "meanUs": 711.0004941406249,
+          "latencyUs": {
+            "p50": 639.7640000000138,
+            "p95": 831.9650000003094,
+            "p99": 2397.975000000315
+          },
+          "cpuUs": {
+            "user": 468046,
+            "system": 94439
+          },
+          "cpuUsPerHit": 549.3017578125
+        },
+        "serverCpuUs": {
+          "user": 301155,
+          "system": 81926
+        },
+        "serverCpuUsPerHit": 374.1025390625,
+        "serverMemory": {
+          "rssBytes": 99569664,
+          "heapUsedBytes": 19084944,
+          "maxRSSKiB": 97236
+        },
+        "filesWhileOpen": {
+          "devices.sqlite": {
+            "logicalBytes": 16384,
+            "allocatedBytes": 16384
+          },
+          "devices.sqlite-shm": {
+            "logicalBytes": 32768,
+            "allocatedBytes": 32768
+          },
+          "devices.sqlite-wal": {
+            "logicalBytes": 0,
+            "allocatedBytes": 0
+          },
+          "host-lock.sqlite": {
+            "logicalBytes": 0,
+            "allocatedBytes": 0
+          },
+          "host-lock.sqlite-journal": {
+            "logicalBytes": 512,
+            "allocatedBytes": 4096
+          },
+          "receipts.sqlite": {
+            "logicalBytes": 77824,
+            "allocatedBytes": 77824
+          },
+          "receipts.sqlite-shm": {
+            "logicalBytes": 32768,
+            "allocatedBytes": 32768
+          },
+          "receipts.sqlite-wal": {
+            "logicalBytes": 4144752,
+            "allocatedBytes": 4145152
+          }
+        }
+      },
+      {
+        "measurement": {
+          "hits": 1024,
+          "elapsedMs": 744.3026070000001,
+          "perSecond": 1375.7845134082675,
+          "meanUs": 726.8580146484376,
+          "latencyUs": {
+            "p50": 593.5230000000047,
+            "p95": 797.3250000000007,
+            "p99": 1109.8470000001726
+          },
+          "cpuUs": {
+            "user": 460317,
+            "system": 94214
+          },
+          "cpuUsPerHit": 541.5341796875
+        },
+        "serverCpuUs": {
+          "user": 305099,
+          "system": 67276
+        },
+        "serverCpuUsPerHit": 363.6474609375,
+        "serverMemory": {
+          "rssBytes": 99704832,
+          "heapUsedBytes": 19245848,
+          "maxRSSKiB": 97368
+        },
+        "filesWhileOpen": {
+          "devices.sqlite": {
+            "logicalBytes": 16384,
+            "allocatedBytes": 16384
+          },
+          "devices.sqlite-shm": {
+            "logicalBytes": 32768,
+            "allocatedBytes": 32768
+          },
+          "devices.sqlite-wal": {
+            "logicalBytes": 0,
+            "allocatedBytes": 0
+          },
+          "host-lock.sqlite": {
+            "logicalBytes": 0,
+            "allocatedBytes": 0
+          },
+          "host-lock.sqlite-journal": {
+            "logicalBytes": 512,
+            "allocatedBytes": 4096
+          },
+          "receipts.sqlite": {
+            "logicalBytes": 77824,
+            "allocatedBytes": 77824
+          },
+          "receipts.sqlite-shm": {
+            "logicalBytes": 32768,
+            "allocatedBytes": 32768
+          },
+          "receipts.sqlite-wal": {
+            "logicalBytes": 4144752,
+            "allocatedBytes": 4149248
+          }
+        }
+      },
+      {
+        "measurement": {
+          "hits": 1024,
+          "elapsedMs": 707.5929400000002,
+          "perSecond": 1447.1597186936315,
+          "meanUs": 691.0087304687502,
+          "latencyUs": {
+            "p50": 589.2040000003362,
+            "p95": 813.5650000003807,
+            "p99": 2282.934000000296
+          },
+          "cpuUs": {
+            "user": 465885,
+            "system": 77454
+          },
+          "cpuUsPerHit": 530.6044921875
+        },
+        "serverCpuUs": {
+          "user": 293192,
+          "system": 82950
+        },
+        "serverCpuUsPerHit": 367.326171875,
+        "serverMemory": {
+          "rssBytes": 99704832,
+          "heapUsedBytes": 19391648,
+          "maxRSSKiB": 97368
+        },
+        "filesWhileOpen": {
+          "devices.sqlite": {
+            "logicalBytes": 16384,
+            "allocatedBytes": 16384
+          },
+          "devices.sqlite-shm": {
+            "logicalBytes": 32768,
+            "allocatedBytes": 32768
+          },
+          "devices.sqlite-wal": {
+            "logicalBytes": 0,
+            "allocatedBytes": 0
+          },
+          "host-lock.sqlite": {
+            "logicalBytes": 0,
+            "allocatedBytes": 0
+          },
+          "host-lock.sqlite-journal": {
+            "logicalBytes": 512,
+            "allocatedBytes": 4096
+          },
+          "receipts.sqlite": {
+            "logicalBytes": 77824,
+            "allocatedBytes": 77824
+          },
+          "receipts.sqlite-shm": {
+            "logicalBytes": 32768,
+            "allocatedBytes": 32768
+          },
+          "receipts.sqlite-wal": {
+            "logicalBytes": 4144752,
+            "allocatedBytes": 4149248
+          }
+        }
+      },
+      {
+        "measurement": {
+          "hits": 1024,
+          "elapsedMs": 761.2349909999998,
+          "perSecond": 1345.182515394908,
+          "meanUs": 743.3935458984373,
+          "latencyUs": {
+            "p50": 592.8830000002563,
+            "p95": 780.6850000001759,
+            "p99": 1179.4879999997647
+          },
+          "cpuUs": {
+            "user": 456733,
+            "system": 95108
+          },
+          "cpuUsPerHit": 538.9072265625
+        },
+        "serverCpuUs": {
+          "user": 313544,
+          "system": 65147
+        },
+        "serverCpuUsPerHit": 369.8154296875,
+        "serverMemory": {
+          "rssBytes": 99467264,
+          "heapUsedBytes": 19273920,
+          "maxRSSKiB": 97136
+        },
+        "filesWhileOpen": {
+          "devices.sqlite": {
+            "logicalBytes": 16384,
+            "allocatedBytes": 16384
+          },
+          "devices.sqlite-shm": {
+            "logicalBytes": 32768,
+            "allocatedBytes": 32768
+          },
+          "devices.sqlite-wal": {
+            "logicalBytes": 0,
+            "allocatedBytes": 0
+          },
+          "host-lock.sqlite": {
+            "logicalBytes": 0,
+            "allocatedBytes": 0
+          },
+          "host-lock.sqlite-journal": {
+            "logicalBytes": 512,
+            "allocatedBytes": 4096
+          },
+          "receipts.sqlite": {
+            "logicalBytes": 77824,
+            "allocatedBytes": 77824
+          },
+          "receipts.sqlite-shm": {
+            "logicalBytes": 32768,
+            "allocatedBytes": 32768
+          },
+          "receipts.sqlite-wal": {
+            "logicalBytes": 4144752,
+            "allocatedBytes": 4145152
+          }
+        }
+      },
+      {
+        "measurement": {
+          "hits": 1024,
+          "elapsedMs": 704.252999,
+          "perSecond": 1454.0229171249862,
+          "meanUs": 687.7470693359376,
+          "latencyUs": {
+            "p50": 586.283000000094,
+            "p95": 755.3640000000996,
+            "p99": 1129.526999999598
+          },
+          "cpuUs": {
+            "user": 456522,
+            "system": 81753
+          },
+          "cpuUsPerHit": 525.6591796875
+        },
+        "serverCpuUs": {
+          "user": 313550,
+          "system": 60363
+        },
+        "serverCpuUsPerHit": 365.1494140625,
+        "serverMemory": {
+          "rssBytes": 99766272,
+          "heapUsedBytes": 20460200,
+          "maxRSSKiB": 97428
+        },
+        "filesWhileOpen": {
+          "devices.sqlite": {
+            "logicalBytes": 16384,
+            "allocatedBytes": 16384
+          },
+          "devices.sqlite-shm": {
+            "logicalBytes": 32768,
+            "allocatedBytes": 32768
+          },
+          "devices.sqlite-wal": {
+            "logicalBytes": 0,
+            "allocatedBytes": 0
+          },
+          "host-lock.sqlite": {
+            "logicalBytes": 0,
+            "allocatedBytes": 0
+          },
+          "host-lock.sqlite-journal": {
+            "logicalBytes": 512,
+            "allocatedBytes": 4096
+          },
+          "receipts.sqlite": {
+            "logicalBytes": 77824,
+            "allocatedBytes": 77824
+          },
+          "receipts.sqlite-shm": {
+            "logicalBytes": 32768,
+            "allocatedBytes": 32768
+          },
+          "receipts.sqlite-wal": {
+            "logicalBytes": 4144752,
+            "allocatedBytes": 4145152
+          }
+        }
+      }
+    ]
+  },
+  "summary": {
+    "upstream": {
+      "hitsPerSecMedian": 1384059.2805497835,
+      "hitsPerSecMin": 1239607.4986077445,
+      "hitsPerSecMax": 1463679.2535950493,
+      "meanUsMedian": 0.7225124053955078,
+      "p50UsMedian": 0.7209999999986394,
+      "p95UsMedian": 0.9600000000205,
+      "p99UsMedian": 1.320000000021082,
+      "cpuUsPerHitMedian": 0.8869857788085938,
+      "rssBytesMedian": 86204416,
+      "logicalStateBytesWhileOpenMedian": 0,
+      "logicalStateBytesAfterCloseMedian": 0
+    },
+    "upstreamMap": {
+      "hitsPerSecMedian": 5346065.042921228,
+      "hitsPerSecMin": 4695266.722508454,
+      "hitsPerSecMax": 5684116.845826871,
+      "meanUsMedian": 0.18705346679687498,
+      "p50UsMedian": 0.3600000000005821,
+      "p95UsMedian": 0.48000000001025,
+      "p99UsMedian": 0.6799999999884676,
+      "cpuUsPerHitMedian": 0.21356201171875,
+      "rssBytesMedian": 86396928,
+      "logicalStateBytesWhileOpenMedian": 0,
+      "logicalStateBytesAfterCloseMedian": 0
+    },
+    "harbour": {
+      "hitsPerSecMedian": 2146799.116817015,
+      "hitsPerSecMin": 1901219.1666541144,
+      "hitsPerSecMax": 2176456.7923710817,
+      "meanUsMedian": 0.465809768676757,
+      "p50UsMedian": 0.7200000000011642,
+      "p95UsMedian": 0.8800000000519503,
+      "p99UsMedian": 1.199999999926149,
+      "cpuUsPerHitMedian": 0.5050125122070312,
+      "rssBytesMedian": 64188416,
+      "logicalStateBytesWhileOpenMedian": 4235256,
+      "logicalStateBytesAfterCloseMedian": 86016
+    },
+    "harbourNoCache": {
+      "hitsPerSecMedian": 101895.518393065,
+      "hitsPerSecMin": 93794.75015873178,
+      "hitsPerSecMax": 111300.01822135299,
+      "meanUsMedian": 9.813974311828614,
+      "p50UsMedian": 9.44100000015169,
+      "p95UsMedian": 11.880000000019209,
+      "p99UsMedian": 32.881000000088534,
+      "cpuUsPerHitMedian": 9.912834167480469,
+      "rssBytesMedian": 73011200,
+      "logicalStateBytesWhileOpenMedian": 4235256,
+      "logicalStateBytesAfterCloseMedian": 86016
+    },
+    "harbour1024": {
+      "hitsPerSecMedian": 87185.40882952146,
+      "hitsPerSecMin": 79625.59117803659,
+      "hitsPerSecMax": 91453.14493199367,
+      "meanUsMedian": 11.469809150695804,
+      "p50UsMedian": 11.999999999716238,
+      "p95UsMedian": 15.279999999620486,
+      "p99UsMedian": 37.79999999915162,
+      "cpuUsPerHitMedian": 11.156578063964844,
+      "rssBytesMedian": 80228352,
+      "logicalStateBytesWhileOpenMedian": 4452344,
+      "logicalStateBytesAfterCloseMedian": 323584
+    },
+    "harbourNoCache1024": {
+      "hitsPerSecMedian": 100440.83273974695,
+      "hitsPerSecMin": 96372.71077699379,
+      "hitsPerSecMax": 120465.30293084985,
+      "meanUsMedian": 9.956110206604002,
+      "p50UsMedian": 9.560000000419677,
+      "p95UsMedian": 11.400000000321597,
+      "p99UsMedian": 31.079999999747088,
+      "cpuUsPerHitMedian": 10.057044982910156,
+      "rssBytesMedian": 71553024,
+      "logicalStateBytesWhileOpenMedian": 4452344,
+      "logicalStateBytesAfterCloseMedian": 323584
+    },
+    "harbourHttp": {
+      "hitsPerSecMedian": 1406.4687834129907,
+      "hitsPerSecMin": 1345.182515394908,
+      "hitsPerSecMax": 1454.0229171249862,
+      "meanUsMedian": 711.0004941406249,
+      "p50UsMedian": 592.8830000002563,
+      "p95UsMedian": 797.3250000000007,
+      "p99UsMedian": 1179.4879999997647,
+      "cpuUsPerHitMedian": 538.9072265625,
+      "rssBytesMedian": 99704832,
+      "logicalStateBytesWhileOpenMedian": 4305008,
+      "serverCpuUsPerHitMedian": 367.326171875
+    }
+  }
+}

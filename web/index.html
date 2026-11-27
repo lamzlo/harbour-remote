@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; font-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <title>Harbour Remote · Сессии DSH</title>
+  <link rel="stylesheet" href="./app.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <a class="skip" href="#main">К основному содержанию</a>
+  <header class="masthead">
+    <div class="top-inner">
+      <div class="brand"><span class="mark" aria-hidden="true"></span><span lang="en">Harbour <b>Remote</b></span></div>
+      <span class="brand-context">Нативные сессии DSH</span>
+      <div id="account" class="account" hidden>
+        <span id="device" class="device"></span><span id="scope" class="chip"></span>
+        <span id="account-status" role="status"></span>
+        <button id="operations-open" class="button small" type="button">Команды</button>
+        <button id="logout" class="button plain small" type="button">Выйти</button>
+      </div>
+    </div>
+  </header>
+  <noscript><p class="notice warning">Включите JavaScript для подключения к Harbour Remote.</p></noscript>
+  <main id="main" tabindex="-1">
+    <section id="login" class="login" aria-labelledby="login-heading">
+      <div class="login-card">
+        <div class="login-intro">
+          <h1 id="login-heading">Подключение</h1>
+          <p>Введите токен устройства, который выдал администратор Harbour. Адрес клиента указан в инструкции подключения.</p>
+        </div>
+        <form id="login-form" method="post" autocomplete="off">
+          <label for="token">Токен устройства</label>
+          <div class="secret-field">
+            <input id="token" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" required aria-describedby="token-note" placeholder="Токен доступа">
+            <button id="show-token" type="button" aria-label="Показать токен" aria-pressed="false">Показать</button>
+          </div>
+          <button id="connect" class="button primary wide" type="submit">Подключиться</button>
+        </form>
+        <button id="cancel-login" type="button" class="text-button" hidden>Отменить подключение</button>
+        <p id="login-status" class="notice" role="status" hidden></p>
+        <button id="retry-connection" type="button" class="button secondary" hidden>Повторить подключение</button>
+        <p class="privacy" id="token-note"><span class="lock" aria-hidden="true"></span>Токен останется в памяти этой вкладки до выхода или перезагрузки.</p>
+      </div>
+    </section>
+
+    <section id="workbench" class="workbench" aria-label="Рабочая область" hidden>
+      <aside class="sidebar" aria-labelledby="sessions-heading">
+        <div class="workspace-field">
+          <div class="workspace-head"><label for="workspace">Рабочее пространство</label><button id="files-open" class="button plain small" type="button" disabled>Файлы</button></div>
+          <select id="workspace" disabled></select>
+          <nav id="workspace-pages" class="pages" aria-label="Страницы рабочих пространств" hidden>
+            <button id="workspace-prev" class="button small" type="button">Назад</button>
+            <span id="workspace-range"></span>
+            <button id="workspace-next" class="button small" type="button">Далее</button>
+          </nav>
+        </div>
+        <div class="sidebar-head">
+          <h2 id="sessions-heading" tabindex="-1">Сессии</h2>
+          <button id="refresh-sessions" class="button plain small" type="button">Обновить</button>
+        </div>
+        <div class="sidebar-tools">
+          <button id="create-session" class="button secondary wide" type="button" hidden><span aria-hidden="true">＋ </span>Новая сессия</button>
+          <label class="visually-hidden" for="filter-sessions">Найти сессию</label>
+          <input id="filter-sessions" class="filter" type="search" placeholder="Найти сессию…" autocomplete="off" spellcheck="false">
+        </div>
+        <p id="list-status" class="list-status" role="status"></p>
+        <div class="sessions-scroll">
+          <ul id="sessions" class="sessions" aria-labelledby="sessions-heading"></ul>
+          <nav id="sessions-pages" class="pages" aria-label="Страницы списка сессий" hidden>
+            <button id="sessions-prev" class="button small" type="button">Назад</button>
+            <span id="sessions-range"></span>
+            <button id="sessions-next" class="button small" type="button">Далее</button>
+          </nav>
+        </div>
+      </aside>
+
+      <section id="conversation" class="conversation" aria-labelledby="thread-heading">
+        <div class="thread-head">
+          <p id="thread-workspace" class="thread-workspace" hidden></p>
+          <div class="thread-title-row">
+            <button id="mobile-back" class="button small mobile-back" type="button">← Сессии</button>
+            <h2 id="thread-heading" tabindex="-1">Переписка</h2>
+            <span id="thread-state" class="chip" role="status" hidden></span>
+          </div>
+          <div id="livebar" class="livebar" hidden>
+            <span id="live-state" class="live-state" role="status"></span>
+            <button id="retry-history" class="text-button" type="button" hidden>Повторить</button>
+          </div>
+        </div>
+        <div id="history-scroll" class="history-scroll" tabindex="0" aria-label="История сессии">
+          <div id="thread-empty" class="empty">
+            <span class="paper" aria-hidden="true"></span>
+            <h3 id="empty-title">Выберите сессию</h3>
+            <p id="empty-hint">Откройте сессию в списке, чтобы увидеть переписку.</p>
+          </div>
+          <div id="retention" class="retention" hidden>
+            <span id="retention-note"></span>
+            <button id="from-start" class="text-button" type="button">Читать с начала</button>
+          </div>
+          <ol id="records" class="records" aria-label="Записи истории"></ol>
+          <div class="history-actions">
+            <button id="next-history" class="button" type="button" hidden>Следующая страница</button>
+            <button id="catch-up" class="text-button" type="button" hidden>Перейти к текущим</button>
+          </div>
+        </div>
+        <p id="record-update" class="visually-hidden" role="status"></p>
+        <button id="scroll-latest" class="text-button jump" type="button" hidden>К последним записям ↓</button>
+        <div id="composer-area" class="composer-area" hidden>
+          <p id="command-notice" class="notice" role="status" hidden></p>
+          <form id="composer" method="post" autocomplete="off" hidden>
+            <label for="draft">Сообщение</label>
+            <textarea id="draft" rows="2" placeholder="Напишите в сессию…" aria-describedby="draft-hint"></textarea>
+            <div class="composer-tools">
+              <span id="draft-hint" class="muted">Ctrl или ⌘ + Enter</span>
+              <button id="interrupt" class="button plain small" type="button">Прервать</button>
+              <button id="send" class="button primary" type="submit">Отправить</button>
+            </div>
+          </form>
+          <p id="read-only" class="read-only" hidden>Режим просмотра. Управление доступно устройствам с правом записи.</p>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <dialog id="files-dialog" class="operations-dialog" aria-labelledby="files-title">
+    <div class="dialog-head"><h2 id="files-title">Файлы пространства</h2><button id="files-close" class="button small" type="button" autofocus>Закрыть</button></div>
+    <p id="files-workspace" class="dialog-description"></p>
+    <div class="journal-tools"><p id="files-status" role="status"></p><button id="files-refresh" class="button small" type="button">Обновить</button></div>
+    <ul id="files" class="operations" aria-label="Опубликованные файлы"></ul>
+    <nav id="files-pages" class="pages" aria-label="Страницы опубликованных файлов" hidden><button id="files-prev" class="button small" type="button">Назад</button><span id="files-range"></span><button id="files-next" class="button small" type="button">Далее</button></nav>
+  </dialog>
+  <dialog id="operations-dialog" class="operations-dialog" aria-labelledby="operations-title">
+    <div class="dialog-head">
+      <h2 id="operations-title">Недавние команды</h2>
+      <button id="operations-close" class="button small" type="button" autofocus>Закрыть</button>
+    </div>
+    <p class="dialog-description">Квитанции этого устройства. Проверка запрашивает результат команды.</p>
+    <div class="journal-tools">
+      <p id="operations-status" role="status"></p>
+      <button id="operations-refresh" class="button small" type="button">Обновить</button>
+    </div>
+    <form id="receipt-form" method="post" autocomplete="off" class="receipt-form">
+      <label for="receipt-key">Проверить квитанцию по ключу</label>
+      <div><input id="receipt-key" spellcheck="false" autocapitalize="none" autocomplete="off" maxlength="128" placeholder="Ключ команды" required><button class="button small" type="submit">Проверить</button></div>
+    </form>
+    <ul id="operations" class="operations" aria-label="Квитанции"></ul>
+  </dialog>
+</body>
+</html>

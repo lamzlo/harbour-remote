@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Harbour remote",
+    "description": "Open Harbour in the Harness sidebar, enable it, and create a link for a workspace. Devices get view-only access by default. Control access includes new sessions, text messages and stop requests. Links expire in seven days and can be revoked in the panel. Approvals stay in Harness."
+  }
+}

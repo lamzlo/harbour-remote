@@ -1,0 +1,26 @@
+{
+  "name": "dsh-harbour-remote",
+  "version": "0.3.0",
+  "license": "MIT",
+  "description": "Pair devices from the Harness sidebar to open selected native sessions in a browser",
+  "type": "module",
+  "exports": {
+    ".": "./src/plugin.mjs",
+    "./client": "./src/client.js",
+    "./package.json": "./package.json",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "bin": { "harbour": "./bin/harbour.mjs" },
+  "engines": { "node": ">=24.9.0", "dsh": "0.2.2-rc.5" },
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml", "platforms": ["linux"] },
+    "client": { "platform": "web", "immediately": true, "inject": ["@deepseek-ai/dsh-client-ui-sidebar", "@deepseek-ai/dsh-client-ui-layout", "@deepseek-ai/dsh-client-locale"] }
+  },
+  "files": ["src", "web", "bin", "docs", "locale/*.json", "icon.svg", "cordis.patch.yml", "bench/*.mjs", "bench/results.json", "bench/results/stream.json", "test/*.test.mjs", "test/fixtures/*.mjs", "scripts"],
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "bench": "node bench/run.mjs"
+  }
+}

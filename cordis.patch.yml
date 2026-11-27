@@ -1,0 +1,6 @@
+# Inactive until the local owner has initialized Harbour's device registry.
+- insert:
+    - id: harbour-remote
+      name: dsh-harbour-remote
+      config:
+        port: 47831

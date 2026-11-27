@@ -1,0 +1,7 @@
+node_modules/
+.cache/
+*.tgz
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite-journal
