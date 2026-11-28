@@ -1,0 +1,58 @@
+name: Publish Harbour to npm
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published release tag, for example v0.6.0
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: harbour-npm-publish
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  publish:
+    if: github.repository == 'lamzlo/harbour-remote'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+      - name: Download and verify the published release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: |
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          gh release view "$RELEASE_TAG" --json isDraft,isPrerelease --jq '(.isDraft or .isPrerelease) | not' | grep -qx true
+          package="dsh-harbour-remote-${RELEASE_TAG#v}.tgz"
+          gh release download "$RELEASE_TAG" --pattern "$package" --pattern SHA256SUMS
+          sha256sum --strict -c SHA256SUMS
+          tar -xOzf "$package" package/package.json | node --input-type=module -e '
+            import assert from "node:assert/strict";
+            import { readFileSync } from "node:fs";
+            const p = JSON.parse(readFileSync(0, "utf8"));
+            assert.equal(p.name, "dsh-harbour-remote");
+            assert.equal(`v${p.version}`, process.env.RELEASE_TAG);
+            assert.equal(p.repository?.url, "git+https://github.com/lamzlo/harbour-remote.git");
+          '
+      - name: Publish the verified package
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: npm publish "./dsh-harbour-remote-${RELEASE_TAG#v}.tgz" --access public --ignore-scripts
