@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { setTimeout as delay } from 'node:timers/promises';
 import { test } from 'node:test';
@@ -346,4 +347,62 @@ test('enforces independent SSE lifetime and byte limits and closes on a reflecte
   feeds[2].push(TOKEN.slice(20));
   assert.equal(await reflected.text(), '');
   assert.equal(feeds[2].canceled, true);
+});
+
+test('Google sign-in uses a Host-only proof, polls by flow ID, and stores the grant', async t => {
+  const id = '-'.repeat(43);
+  const url = `${ORIGIN}/harbour/google/continue/${id}`;
+  const finish = { action: 'google_finish', id };
+  let proof, finishes = 0;
+  const bridge = fixture(t, { async fetcher(target, init) {
+    assert.equal(init.headers.has('Authorization'), false);
+    const body = JSON.parse(init.body);
+    assert.deepEqual(Object.keys(body), ['proof']);
+    if (target === `${ORIGIN}/harbour/google/start`) {
+      proof = body.proof;
+      assert.match(proof, /^[A-Za-z0-9_-]{43}$/);
+      return Response.json({ url, proof });
+    }
+    assert.equal(target, `${ORIGIN}/harbour/google/finish`);
+    assert.equal(body.proof, proof);
+    if (++finishes === 1) return Response.json({ status: 'pending', proof }, { status: 202 });
+    return Response.json({ token: TOKEN, device });
+  } });
+  await error(await bridge.local(finish), 410, 'google_expired');
+  assert.equal(bridge.calls.length, 0);
+  const started = await bridge.local({ action: 'google_start', origin: `${ORIGIN}/` });
+  assert.equal(started.status, 200);
+  assert.deepEqual(await started.json(), { url, code: createHash('sha256').update(proof).digest('hex').slice(0, 8) });
+  const pending = await bridge.local(finish);
+  assert.equal(pending.status, 202);
+  assert.deepEqual(await pending.json(), { status: 'pending' });
+  assert.equal(bridge.state.record, undefined);
+  assert.deepEqual(await (await bridge.local(finish)).json(), expectedStatus());
+  assert.deepEqual(bridge.state.record, grant());
+  await error(await bridge.local(finish), 410, 'google_expired');
+});
+
+test('Google sign-in rejects invalid origins, unsafe continuations, and redirected responses', async t => {
+  const id = 'x'.repeat(43);
+  const path = `/harbour/google/continue/${id}`;
+  let upstream;
+  const bridge = fixture(t, { fetcher: () => upstream });
+  const start = { action: 'google_start', origin: ORIGIN };
+  for (const origin of [`${ORIGIN}/foo`, `${ORIGIN}?`, 'http://fixture.test', 'https://person@fixture.test']) {
+    await error(await bridge.local({ ...start, origin }), 400, 'invalid_origin');
+  }
+  assert.equal(bridge.calls.length, 0);
+  for (const url of [`${OTHER}${path}`, `${ORIGIN}${path}?`, `${ORIGIN}${path}#`, `${ORIGIN}${path}\n`, `${ORIGIN}/other/${id}`, path]) {
+    upstream = Response.json({ url });
+    await error(await bridge.local(start), 502, 'upstream_unavailable');
+  }
+  upstream = Response.redirect(`${OTHER}${path}`);
+  await error(await bridge.local(start), 502, 'upstream_unavailable');
+  upstream = Response.json({ url: `${ORIGIN}${path}` });
+  assert.equal((await bridge.local(start)).status, 200);
+  const finish = { action: 'google_finish', id };
+  assert.equal((await bridge.local({ ...finish, action: 'google_cancel' })).status, 200);
+  await error(await bridge.local(finish), 410, 'google_expired');
+  upstream = Response.json({ error: 'not_found' }, { status: 404 });
+  await error(await bridge.local(start), 404, 'google_disabled');
 });

@@ -115,6 +115,17 @@ export class Devices {
       return { device, token };
     });
   }
+  issueGoogleDevice(proof, { label, scope = 'read', workspace }) {
+    if (typeof proof !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(proof)) throw new Error('Invalid device proof.');
+    if (typeof workspace !== 'string' || !RESOURCE_ID.test(workspace)) throw new Error('Select one workspace.');
+    validateAccess({ label, scope, workspaces: [workspace] });
+    const token = 'hbd1_' + randomBytes(32).toString('base64url');
+    const now = Date.now();
+    const device = this.transaction(() => this.addDevice(token, {
+      label: label.trim(), scope, workspaces: JSON.stringify([workspace]),
+    }, now + PAIRED_DEVICE_DAYS * DAY, now));
+    return { token, device };
+  }
   authenticate(token, { browser = false, desktop = false } = {}) {
     const pattern = desktop ? DESKTOP_TOKEN : browser ? BROWSER_TOKEN : DEVICE_TOKEN;
     if (typeof token !== 'string' || !pattern.test(token)) return null;

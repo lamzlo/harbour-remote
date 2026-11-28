@@ -161,6 +161,21 @@ function validDesktopInvite(link) {
   return !!match && match[0] === link && match[1].length <= 504 && !match[1].endsWith(':') && URL.canParse(link);
 }
 
+function desktopGoogleOrigin(value) {
+  if (typeof value !== 'string' || value.length > 513) return '';
+  const match = /^https:\/\/([^/?#@\\%\s\p{Cc}\p{Cf}]+)\/?$/u.exec(value);
+  if (!match || match[0] !== value || match[1].endsWith(':') || !URL.canParse(value)) return '';
+  return new URL(value).origin;
+}
+
+function readDesktopGoogleStart(origin, value) {
+  const prefix = `${origin}/harbour/google/continue/`;
+  const id = typeof value?.url === 'string' && value.url.startsWith(prefix) ? value.url.slice(prefix.length) : '';
+  if (desktopGoogleOrigin(origin) !== origin || id.length !== 43 || !/^[A-Za-z0-9_-]+$/.test(id) ||
+    typeof value?.code !== 'string' || value.code.length !== 8 || !/^[0-9a-f]+$/.test(value.code)) throw invalidResponse();
+  return { id, url: `${prefix}${id}`, code: value.code };
+}
+
 // This is the renderer's only network entry point. Oracle addresses, keys and
 // upstream paths are data for the local bridge, never Fetch destinations.
 function createDesktopApi(fetcher = globalThis.fetch) {
@@ -430,6 +445,12 @@ function explain(error, purpose = '') {
 const desktopEn = {
   title: 'Harbour', connect: 'Connect server', settings: 'Connection settings', close: 'Close',
   connectIntro: 'Open your server’s Harness workspaces and sessions from this Desktop app.',
+  googleTitle: 'Google sign-in', googleOrigin: 'Harbour HTTPS server origin', googleStart: 'Sign in with Google',
+  googleOpen: 'Continue in browser', googleWaiting: 'Waiting for browser confirmation…',
+  googleCodeHint: 'Enter this code only on the Harbour server you chose. Never share it or use a code from someone else.',
+  googleInvalidOrigin: 'Enter an HTTPS server origin, such as https://harbour.example.',
+  googleDisabled: 'Google sign-in is unavailable on this Harbour server.', googleDenied: 'Google sign-in was denied.',
+  googleExpired: 'Google sign-in expired. Start again.', googleFailed: 'Google sign-in could not be completed. Start again.',
   pairingTitle: 'Connect a Harbour server', invite: 'One-time Desktop invite', paste: 'Paste',
   inviteHint: 'Copy a Desktop invite from Harbour on your server and paste the whole link here. Keep it private and redeem it only in this panel.',
   replaceHint: 'A new invite replaces this Desktop connection.', clipboardHelp: 'Press Ctrl+V in the invite field to paste the link.',
@@ -483,6 +504,12 @@ const desktopEn = {
 const desktopRu = {
   title: 'Harbour', connect: 'Подключить сервер', settings: 'Настройки подключения', close: 'Закрыть',
   connectIntro: 'Открывайте рабочие области и сессии Harness вашего сервера в приложении Desktop.',
+  googleTitle: 'Вход через Google', googleOrigin: 'HTTPS-адрес сервера Harbour', googleStart: 'Войти через Google',
+  googleOpen: 'Продолжить в браузере', googleWaiting: 'Ожидание подтверждения в браузере…',
+  googleCodeHint: 'Введите этот код только на выбранном сервере Harbour. Не сообщайте его другим и не вводите чужой код.',
+  googleInvalidOrigin: 'Введите HTTPS-адрес сервера, например https://harbour.example.',
+  googleDisabled: 'Вход через Google недоступен на этом сервере Harbour.', googleDenied: 'Вход через Google отклонён.',
+  googleExpired: 'Время входа через Google истекло. Начните заново.', googleFailed: 'Не удалось войти через Google. Начните заново.',
   pairingTitle: 'Подключение к серверу Harbour', invite: 'Одноразовая ссылка для Desktop', paste: 'Вставить',
   inviteHint: 'Скопируйте ссылку для Desktop в Harbour на сервере и вставьте её целиком. Храните ссылку в тайне и используйте только в этой панели.',
   replaceHint: 'Новая ссылка заменит сохранённое подключение.', clipboardHelp: 'Нажмите Ctrl+V в поле ссылки.',
@@ -681,6 +708,8 @@ function applyDesktop(React, ctx) {
     const [disconnecting, setDisconnecting] = useState(false);
     const [revision, setRevision] = useState(0);
     const active = useRef(null);
+    const [googleFlow, setGoogleFlow] = useState(null);
+    const [googleOrigin, setGoogleOrigin] = useState('');
     const settingsButton = useRef(null);
     const connectButton = useRef(null);
     const disconnectButton = useRef(null);
@@ -698,27 +727,44 @@ function applyDesktop(React, ctx) {
       active.current = controller;
       setPending(action);
       setNotice(null);
+      const signingIn = action === 'google_finish';
+      const connecting = action === 'pair' || signingIn;
       try {
+        if (action === 'google_start') {
+          const origin = desktopGoogleOrigin(googleOrigin.trim());
+          if (!origin) throw requestError('invalid_origin');
+          const result = await api.bridge({ action, origin }, { signal: controller.signal });
+          if (active.current === controller) setGoogleFlow(readDesktopGoogleStart(origin, result));
+          return;
+        }
         // Drop our reference to the invite as soon as the request is serialized.
-        const response = api.bridge(action === 'pair' ? { action, link } : { action: action === 'verify' ? 'status' : action },
-          { signal: controller.signal });
-        link = undefined;
-        const result = await response;
+        const options = { signal: controller.signal };
+        let result;
+        if (signingIn) {
+          do {
+            await delay(1500, controller.signal);
+            result = await api.bridge({ action, id: googleFlow.id }, options);
+          } while (result.status === 'pending');
+        } else {
+          const response = api.bridge(action === 'pair' ? { action, link } : { action: action === 'verify' ? 'status' : action }, options);
+          link = undefined;
+          result = await response;
+        }
         if (active.current !== controller) return;
         let next = readConnection(result);
         if (action === 'verify' && next.paired) next = await verifyDesktopConnection(api, next, controller.signal);
         if (active.current !== controller) return;
-        if (action === 'pair' && !next.paired) throw invalidResponse();
+        if (connecting && !next.paired) throw invalidResponse();
         if (action === 'disconnect' && (next.paired || typeof result.revoked !== 'boolean')) throw invalidResponse();
         setConnection(next);
         const newDevice = next.paired && next.id !== connection?.id;
-        if (action === 'pair' || action === 'verify' || newDevice || !next.paired) {
+        if (connecting || action === 'verify' || newDevice || !next.paired) {
           setConnectionIssue(false);
-          setConnectionVerified(next.paired && (action === 'pair' || action === 'verify'));
+          setConnectionVerified(next.paired && (connecting || action === 'verify'));
         }
-        if (action === 'pair' || newDevice || (action === 'verify' && connectionIssue)) setRevision(value => value + 1);
+        if (connecting || newDevice || (action === 'verify' && connectionIssue)) setRevision(value => value + 1);
         if (action === 'disconnect') setNotice({ label: result.revoked ? 'disconnected' : 'localOnly' });
-        if (action === 'pair' || action === 'disconnect' || (connection?.paired && !next.paired) || (action === 'verify' && next.paired && pairing)) {
+        if (connecting || action === 'disconnect' || (connection?.paired && !next.paired) || (action === 'verify' && next.paired && pairing)) {
           setSettings(false);
           setPairing(false);
           setDisconnecting(false);
@@ -726,12 +772,20 @@ function applyDesktop(React, ctx) {
         }
       } catch (error) {
         if (active.current !== controller || controller.signal.aborted) return;
-        setNotice({ label: explain(error, action === 'verify' ? 'request' : action), error: true });
+        if (action.startsWith('google_')) {
+          const label = { invalid_origin: 'googleInvalidOrigin', google_disabled: 'googleDisabled',
+            google_denied: 'googleDenied', google_expired: 'googleExpired' }[error?.code] || 'googleFailed';
+          setNotice({ label, error: true });
+        } else setNotice({ label: explain(error, action === 'verify' ? 'request' : action), error: true });
         if (action === 'verify' && paired) setConnectionIssue(true);
         if (action === 'disconnect') setDisconnecting(false);
         if (action === 'pair') restoreFocus.current = 'invite';
       } finally {
-        if (active.current === controller) { active.current = null; setPending(''); }
+        if (active.current === controller) {
+          active.current = null;
+          setPending('');
+          if (signingIn) setGoogleFlow(null);
+        }
       }
     }
     useEffect(() => {
@@ -757,13 +811,30 @@ function applyDesktop(React, ctx) {
       setNotice(null);
     }
     function hideSettings() {
+      cancelGoogle();
       setSettings(false);
       setPairing(false);
       setDisconnecting(false);
       focus(settingsButton);
     }
-    function showPairing() { setNotice(null); setPairing(true); setDisconnecting(false); }
+    function showPairing() {
+      if (connection?.origin) setGoogleOrigin(connection.origin);
+      setNotice(null);
+      setPairing(true);
+      setDisconnecting(false);
+    }
+    function cancelGoogle() {
+      if (pending === 'google_finish') {
+        const controller = active.current;
+        active.current = null;
+        controller?.abort();
+        setPending('');
+      }
+      if (googleFlow) void api.bridge({ action: 'google_cancel', id: googleFlow.id }).catch(() => {});
+      setGoogleFlow(null);
+    }
     function closePairing() {
+      cancelGoogle();
       restoreFocus.current = paired ? 'reconnect' : 'connect';
       setPairing(false);
       setNotice(null);
@@ -778,6 +849,23 @@ function applyDesktop(React, ctx) {
       if (value === null) return t('unavailable');
       return new Date(value).toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' });
     }
+    const pairingForm = pairing ? h(React.Fragment, null,
+      googleFlow ? h('div', { className: c('stack') },
+        h('h2', null, t('googleTitle')),
+        note('googleCodeHint'), h('code', null, googleFlow.code),
+        pending === 'google_finish' ? note('googleWaiting', { status: true }) :
+          h('a', { href: googleFlow.url, target: '_blank', rel: 'noopener noreferrer', referrerPolicy: 'no-referrer',
+            onClick: () => void update('google_finish') }, t('googleOpen')),
+        button('cancel', { onClick: closePairing })) : h(React.Fragment, null,
+        h(PairForm, { pending, onPair: link => update('pair', link), onCancel: closePairing, id: inviteId, input: inviteField,
+          onCheck: notice?.error ? () => void update('verify') : null, replacing: paired }),
+        h('form', { className: c('stack'), onSubmit: event => { event.preventDefault(); void update('google_start'); } },
+          h('label', { className: c('field') }, t('googleOrigin'),
+            h('input', { type: 'url', required: true, value: googleOrigin, maxLength: 513, disabled: !!pending,
+              autoComplete: 'off', spellCheck: false, placeholder: 'https://harbour.example',
+              onChange: event => setGoogleOrigin(event.target.value) })),
+          h('div', null, button(pending === 'google_start' ? 'connecting' : 'googleStart', { type: 'submit', disabled: !!pending }))))) : null;
+
     const information = paired && settings ? h('section', { className: `${c('card')} ${c('stack')}`, id: settingsId, 'aria-labelledby': `${settingsId}-title`,
       onKeyDown: event => {
         if (event.key !== 'Escape' || pending) return;

@@ -9,6 +9,8 @@ const RESOURCE_ID = /^[A-Za-z0-9_][A-Za-z0-9._:@-]{0,191}$/;
 const KEY = /^[A-Za-z0-9_-]{16,128}$/;
 const TOKEN = /^hbd1_[A-Za-z0-9_-]{43}$/;
 const LINK = /^(https:\/\/[^/?#]+)\/harbour\/#desktop=(hdi1_[A-Za-z0-9_-]{43})$/;
+const GOOGLE_PATH = '/harbour/google/continue/';
+const GOOGLE_ID = /^[A-Za-z0-9_-]{43}$/;
 const JSON_TYPE = 'application/json';
 const SSE_TYPE = 'text/event-stream';
 const INPUT_BYTES = 68 * 1024;
@@ -267,6 +269,7 @@ export function applyDesktopHost(ctx, {
   let streams = 0;
   let changing = false;
   const proofs = new Map();
+  let googleFlow;
 
   function proofFor(origin, invite) {
     const id = createHash('sha256').update(origin).update('\n').update(invite).digest('hex');
@@ -361,6 +364,13 @@ export function applyDesktopHost(ctx, {
       if (!next || !statusOf(next).paired) throw upstreamUnavailable();
     } finally { stop(); }
 
+    const response = await saveGrant(next, signal);
+    proofs.delete(id);
+    googleFlow = undefined;
+    return response;
+  }
+
+  async function saveGrant(next, signal) {
     let previous;
     try {
       await credentials.modifyRecord(DEVICE_KEY, async current => {
@@ -369,10 +379,58 @@ export function applyDesktopHost(ctx, {
         return { kind: 'grant', payload: next };
       });
     } catch { throw credentialUnavailable(); }
-    proofs.delete(id);
     stopDeviceRequests();
     if (previous && (previous.origin !== next.origin || previous.token !== next.token)) await revoke(previous);
     return json(200, statusOf(next));
+  }
+
+  async function google(data, incoming) {
+    const starting = data.action === 'google_start';
+    const origin = starting ? safeOrigin(typeof data.origin === 'string' ? data.origin.replace(/\/$/, '') : undefined) : googleFlow?.origin;
+    if (starting && !origin) throw new Problem(400, 'invalid_origin', 'Enter a Harbour HTTPS server origin.');
+    if (!starting && (!googleFlow || googleFlow.id !== data.id || googleFlow.until <= Date.now())) {
+      throw new Problem(410, 'google_expired', 'Google sign-in expired. Start again.');
+    }
+    if (starting) googleFlow = undefined;
+    const flow = googleFlow;
+    const proof = starting ? randomBytes(32).toString('base64url') : flow.proof;
+    const controller = new AbortController();
+    const stop = deadline(controller, exchangeMs, new Problem(504, 'upstream_timeout', 'Harbour did not respond in time.'));
+    const signal = AbortSignal.any([incoming, lifetime.signal, controller.signal]);
+    let next;
+    try {
+      const result = await upstream(origin, starting ? '/google/start' : '/google/finish', { body: { proof }, signal });
+      if (!starting && result.status === 202) {
+        discard(result.body);
+        return json(202, { status: 'pending' });
+      }
+      if (result.status !== 200) {
+        discard(result.body);
+        if (result.status === 404 || (!starting && result.status === 403)) {
+          googleFlow = undefined;
+          if (starting) throw new Problem(404, 'google_disabled', 'Google sign-in is unavailable on this Harbour server.');
+          if (result.status === 403) throw new Problem(403, 'google_denied', 'Google sign-in was denied.');
+          throw new Problem(410, 'google_expired', 'Google sign-in expired. Start again.');
+        }
+        if (result.status === 429 || result.status === 503) throw busy();
+        throw upstreamUnavailable();
+      }
+      const value = await upstreamJson(result, signal, GRANT_BYTES);
+      if (starting) {
+        const prefix = `${origin}${GOOGLE_PATH}`;
+        const id = typeof value.url === 'string' && value.url.startsWith(prefix) ? value.url.slice(prefix.length) : '';
+        if (id.length !== 43 || !GOOGLE_ID.test(id) || id === proof) throw upstreamUnavailable();
+        googleFlow = { id, origin, proof, until: Date.now() + PROOF_TTL };
+        const code = createHash('sha256').update(proof).digest('hex').slice(0, 8);
+        return json(200, { url: `${prefix}${id}`, code });
+      }
+      if (googleFlow !== flow) throw new Problem(410, 'google_expired', 'Google sign-in expired. Start again.');
+      next = grant(origin, value);
+      if (!next || !statusOf(next).paired || JSON.stringify(next.device).includes(proof)) throw upstreamUnavailable();
+    } finally { stop(); }
+    const response = await saveGrant(next, signal);
+    googleFlow = undefined;
+    return response;
   }
 
   async function disconnect(incoming) {
@@ -381,6 +439,7 @@ export function applyDesktopHost(ctx, {
     lifetime.signal.throwIfAborted();
     try { await credentials.deleteRecord(DEVICE_KEY); } catch { throw credentialUnavailable(); }
     proofs.clear();
+    googleFlow = undefined;
     stopDeviceRequests();
     return json(200, { paired: false, revoked: await revoke(current) });
   }
@@ -444,12 +503,18 @@ export function applyDesktopHost(ctx, {
       finally { stop(); }
       if (data.action === 'status' && only(data, ['action'])) return json(200, statusOf(await readGrant()));
       if (data.action === 'request') return await forward(data, request.signal);
-      if (data.action !== 'pair' && data.action !== 'disconnect') throw invalid();
-      if (!only(data, data.action === 'pair' ? ['action', 'link'] : ['action'])) throw invalid();
+      const fields = { pair: ['link'], disconnect: [], google_start: ['origin'], google_finish: ['id'], google_cancel: ['id'] };
+      if (typeof data.action !== 'string' || !Object.hasOwn(fields, data.action) || !only(data, ['action', ...fields[data.action]])) throw invalid();
+      if (data.action === 'google_cancel') {
+        if (googleFlow && googleFlow.id === data.id) googleFlow = undefined;
+        return json(200, { cancelled: true });
+      }
       if (changing) throw busy();
       changing = true;
       try {
-        return data.action === 'pair' ? await pair(parseLink(data.link), request.signal) : await disconnect(request.signal);
+        if (data.action === 'pair') return await pair(parseLink(data.link), request.signal);
+        if (data.action === 'disconnect') return await disconnect(request.signal);
+        return await google(data, request.signal);
       } finally { changing = false; }
     } catch (error) {
       const issue = error instanceof Problem ? error : new Problem(503, 'unavailable', 'The Desktop bridge is unavailable.');
@@ -462,6 +527,7 @@ export function applyDesktopHost(ctx, {
     return async () => {
       lifetime.abort();
       proofs.clear();
+      googleFlow = undefined;
       await unregister();
     };
   }, 'harbour: Desktop Host bridge');

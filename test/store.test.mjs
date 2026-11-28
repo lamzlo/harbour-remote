@@ -108,6 +108,25 @@ test('grant validates scope, persists no raw token, expires and revokes devices 
   } finally { seen.close(); db.close(); }
 });
 
+test('Google sign-in grants only a revocable Desktop credential for one workspace', t => {
+  const dir = temporary(t);
+  initState(dir);
+  const db = new Devices(dir);
+  try {
+    assert.throws(() => db.issueGoogleDevice('short', { label: 'Google', workspace: 'one' }));
+    const proof = 'a'.repeat(43);
+    assert.throws(() => db.issueGoogleDevice(proof, { label: 'Google', workspace: '*' }));
+    const { token, device } = db.issueGoogleDevice(proof, { label: 'Google', workspace: 'one' });
+    assert.equal(device.scope, 'read');
+    assert.deepEqual(device.workspaces, ['one']);
+    assert.equal(db.authenticate(token), null);
+    assert.equal(db.authenticate(token, { browser: true }), null);
+    assert.deepEqual(db.authenticate(token, { desktop: true }), device);
+    assert.equal(db.revoke(device.id), true);
+    assert.equal(db.authenticate(token, { desktop: true }), null);
+  } finally { db.close(); }
+});
+
 test('state rejects shared permissions, symlink files and hard-linked files', t => {
   const dir = temporary(t);
   chmodSync(dir, 0o755);

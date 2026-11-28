@@ -1,5 +1,6 @@
 import { Devices, initState, RESOURCE_ID } from './devices.mjs';
 import { isProvisioned } from './state.mjs';
+import { createGoogleAuth, GOOGLE_PATH } from './google-auth.mjs';
 import { open } from 'node:fs/promises';
 import { constants, existsSync } from 'node:fs';
 import { pipeline } from 'node:stream/promises';
@@ -60,7 +61,15 @@ async function input(req) {
   try { return JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { return undefined; }
 }
 
-export function mountBrowser({ webServer, connection, stateDir, adapter, start, browser, getServer, runRequest }) {
+export function mountBrowser({ webServer, connection, stateDir, adapter, start, browser, getServer, runRequest, googleConfig }) {
+  const withDevices = (fn) => {
+    const registry = new Devices(stateDir);
+    try { return fn(registry); } finally { registry.close(); }
+  };
+  const google = createGoogleAuth({ config: googleConfig, browser, adapter, input,
+    issueGoogleDevice: (proof, rule) => withDevices(d => d.issueGoogleDevice(proof, rule)),
+    checkGoogleDevice: (token, id) => withDevices(d => d.authenticate(token, { desktop: true })?.id === id),
+  });
   const admin = async (req, res) => {
     const admission = connection.admit(req);
     if (admission.peer?.id !== connection.browserPeer.id || admission.peer?.principal.kind !== 'owner') {
@@ -77,10 +86,6 @@ export function mountBrowser({ webServer, connection, stateDir, adapter, start, 
         return json(res, 403, { error: 'secure_origin_required' });
       }
     }
-    const withDevices = (fn) => {
-      const registry = new Devices(stateDir);
-      try { return fn(registry); } finally { registry.close(); }
-    };
     async function status() {
       if (!getServer()) return { ready: false };
       const hasHttps = browser && req.headers.host === browser.host;
@@ -150,6 +155,14 @@ export function mountBrowser({ webServer, connection, stateDir, adapter, start, 
       try {
         if (req.url === RELEASE) return await serveInstaller(req, res, browser);
         const server = getServer();
+        const pathname = req.url?.split('?', 1)[0];
+        if (pathname === GOOGLE_PATH || pathname?.startsWith(`${GOOGLE_PATH}/`)) {
+          if (!google) return json(res, 404, { error: 'not_found' });
+          if (!server) return json(res, 503, { error: 'unavailable' });
+          try { return await google(req, res); }
+          catch { if (!res.destroyed && !res.headersSent) return json(res, 503, { error: 'unavailable' }); }
+          return;
+        }
         if (!server) return json(res, 503, { error: 'unavailable' });
         await server.serve(req, res, MOUNT);
       } finally {

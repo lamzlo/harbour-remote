@@ -34,9 +34,9 @@ export async function apply(ctx, config = {}) {
     const { applyDesktopHost } = await import('./desktop-host.mjs');
     return applyDesktopHost(ctx);
   }
-  const [harness, serverModule, state, transport, web, session] = await Promise.all([
+  const [harness, serverModule, state, transport, web, session, google] = await Promise.all([
     import('./harness.mjs'), import('./server.mjs'), import('./state.mjs'),
-    import('./transport.mjs'), import('./web-integration.mjs'), import('./browser-session.mjs'),
+    import('./transport.mjs'), import('./web-integration.mjs'), import('./browser-session.mjs'), import('./google-auth.mjs'),
   ]);
   const { createHarnessAdapter } = harness;
   const { startHarbour } = serverModule;
@@ -50,6 +50,10 @@ export async function apply(ctx, config = {}) {
     const webServer = ctx.get?.('webServer');
     const connection = ctx.get?.('connection');
     const browser = browserContext(webServer, ctx.get?.('webApp')?.getAdvertisedUrl());
+    let googleConfig;
+    try { googleConfig = google.googleConfig(); }
+    catch { ctx.logger.warn('Harbour Google sign-in disabled: invalid server environment configuration.'); }
+    if (googleConfig && !browser) ctx.logger.warn('Harbour Google sign-in requires an advertised HTTPS origin.');
     const provisioned = isProvisioned(stateDir);
     if (!provisioned && !(webServer && connection)) {
       ctx.logger.info('Harbour is inactive. Run harbour init locally and reload this plugin to start.');
@@ -65,7 +69,7 @@ export async function apply(ctx, config = {}) {
         .catch(error => { starting = undefined; throw error; });
     };
     const unmount = webServer && connection
-      ? mountBrowser({ webServer, connection, stateDir, adapter, start, browser, getServer: () => server,
+      ? mountBrowser({ webServer, connection, stateDir, adapter, start, browser, googleConfig, getServer: () => server,
         runRequest: (req, res, next) => ctx.waterfall('connection/request', req, res, next) })
       : undefined;
     try {

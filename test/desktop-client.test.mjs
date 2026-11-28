@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import {
   applyDesktop, applyHistoryPage, createDesktopApi, createEventDecoder, followDesktopHistory,
-  latestDesktopReceipts, lookupDesktopReceipt, validDesktopInvite, verifyDesktopConnection,
+  desktopGoogleOrigin, readDesktopGoogleStart, latestDesktopReceipts, lookupDesktopReceipt, validDesktopInvite, verifyDesktopConnection,
 } from '../src/desktop-client.js';
 
 const key = 'f1e0194f-0399-4d8a-893c-16f15eee3e6f';
@@ -210,4 +210,20 @@ test('renderer source uses a masked field and has no persistent storage or HTML 
   const src = await readFile(new URL('../src/desktop-client.js', import.meta.url), 'utf8');
   assert.match(src, /type: 'password'/);
   assert.doesNotMatch(src, /\b(?:window\.__ModuleLoader__|localStorage|sessionStorage|indexedDB|dangerouslySetInnerHTML|innerHTML|iframe|console)\b/);
+});
+
+test('Google sign-in only renders an exact HTTPS continuation for the selected server', () => {
+  const origin = 'https://oracle.example:8443';
+  const id = 'q'.repeat(43);
+  const url = `${origin}/harbour/google/continue/${id}`;
+  const code = '01ef23ab';
+  assert.equal(desktopGoogleOrigin(`${origin}/`), origin);
+  for (const value of [`${origin}?`, `${origin}/ignored/..`, ` ${origin}`, `${origin}\n`, 'https://u@oracle.example']) {
+    assert.equal(desktopGoogleOrigin(value), '');
+  }
+  assert.deepEqual(readDesktopGoogleStart(origin, { url, code, proof: 'ignored' }), { url, code, id });
+  for (const value of [url.replace('oracle', 'other'), `${url}?`, `${url}#`, `${url}\n`, url.replace(id, '%71' + id.slice(1))]) {
+    assert.throws(() => readDesktopGoogleStart(origin, { url: value, code }), { code: 'invalid_response' });
+  }
+  assert.throws(() => readDesktopGoogleStart(origin, { url, code: '12345678\n' }), { code: 'invalid_response' });
 });
